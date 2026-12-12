@@ -1,0 +1,21 @@
+name: leak-check
+on: [push, pull_request]
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks (secrets in all history)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: personal-data patterns
+        run: |
+          set -e
+          pats='/Users/|@gmail\.com|@icloud\.com|[0-9A-F]{8}-[0-9A-F]{6}-[0-9A-F]{5}|gh[opsu]_[A-Za-z0-9]{20,}|github_pat_'
+          if git grep -nIE "$pats" -- ':!.github/workflows/leak-check.yml'; then
+            echo "::error::personal data or secrets found (see lines above)"; exit 1
+          fi
+          echo "no personal-data patterns found"

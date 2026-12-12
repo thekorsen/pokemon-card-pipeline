@@ -1,0 +1,18 @@
+status,product_id,card_id,name,row,listing,current,proposed,reason
+applied,84759,S005-04,Deoxys (Attack Forme) RH,Moderately Played Reverse Holofoil,your photo listing (labeled Heavily Played),17.99,124.99,eBay-flagged: reviewed (just under cheapest MP+ listing; last MP sale $149.99)
+applied,90282,S001-03,Vaporeon (EX Unseen Forces holo),Lightly Played Holofoil,your photo listing (Vaporeon With Swirl),24.99,79.07,computed: 90% of cheapest LP+ listing
+applied,85792,S003-06,Golbat (Skyridge),Lightly Played,your photo listing,18.99,79.99,eBay-flagged: TCGplayer 3 LP sales ~$95 vs eBay 13 at ~$60 (before shipping)
+applied,86227,S025-08,Houndour RH (EX Unseen Forces),Lightly Played Reverse Holofoil,your photo listing,7.99,31.56,computed: recent LP sales +20% (listings far above sales)
+applied,90189,S002-06,Unown V (EX Unseen Forces holo),Lightly Played Holofoil,your photo listing,9.00,34.49,"eBay-flagged: reviewed, just under cheapest LP+ listing"
+applied,88696,S003-04,Remoraid RH (EX Unseen Forces),Lightly Played Reverse Holofoil,your photo listing,4.49,22.99,"eBay-flagged: reviewed, eBay $22.50-30 and cheapest listing $24.99"
+applied,87234,S004-06,Marshtomp RH (EX Dragon),Lightly Played Reverse Holofoil,your photo listing,6.49,24.99,eBay-flagged: TCGplayer LP sales median $25.23
+applied,89645,S005-06,Surprise! Time Machine RH,Moderately Played Reverse Holofoil,your photo listing,4.99,26.99,computed: 90% of cheapest MP+ listing
+applied,86506,S001-01,Koga's Ditto (Japanese),Lightly Played Unlimited Holofoil,your photo listing on the ENGLISH Gym Challenge product,15.99,0 (move),"computed: 90% of cheapest LP+ listing, on Japanese product 575352"
+applied,89702,S026-05,Swinub RH (Team Rocket Returns),Lightly Played Reverse Holofoil,ours,107.99,89.99,"eBay reverse holo sales mostly $75-125, LP-ish ~$80; TCGplayer LP $90"
+applied,89190,S026-09,Shuckle RH (EX Unseen Forces),Lightly Played Reverse Holofoil,ours,73.50,54.99,eBay $45-55 (4); recent TCGplayer LP sales $50-60; cheapest listing $96 isn't selling
+applied,88729,S025-04,Rhydon (Skyridge),Lightly Played,ours,26.99,21.99,TCGplayer LP sales $21.84; eBay median $18.59 (13)
+applied,106989,S048-01,Snorlax (Jungle),Lightly Played Unlimited,ours,8.33,10.49,71 listings from $10.50; eBay median $10.70 (27); the 90-day model's $17.56 relied on NM-heavy sales
+keep,614616,S029-07,Electabuzz (Japanese Intro Pack),Moderately Played - Japanese,ours,23.80,23.80,eBay $43-48 are 3 sales of unstated (likely better) condition; TCGplayer MP sales $19.99
+keep,575794,S035-08,Moomoo Milk (Japanese),Lightly Played - Japanese,ours,26.52,26.52,"TCGplayer: 53 LP sales at $24.49, ~2/week; eBay only 3 sales"
+keep,88076,S085-05,Pikachu (Expedition),Lightly Played,ours,17.95,17.95,10% under the cheapest of 49 listings ($19.95); eBay's $14.99 excludes the buyer's shipping
+applied,577145,S016-06,Snorlax 181/165 JP AR,Moderately Played Holofoil - Japanese,our photo listing,5.40,8.99,"reviewed 2026-11-05: model $10.72 is 90% of NM listings; MP sold $6/$9.95/$11.87, the owner chose $8.99"

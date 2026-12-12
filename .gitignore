@@ -1,0 +1,14 @@
+__pycache__/
+*.py[oc]
+.venv/
+.DS_Store
+# Generated locally; not part of the repo
+agent_output/
+work/
+cache/
+summary_thumbs/
+summary.html
+tcgplayer_photos/
+listings/photos/
+listings/preview.html
+.claude/launch.json

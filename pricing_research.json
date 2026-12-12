@@ -1,0 +1,1159 @@
+{
+ "options": [
+  {
+   "name": "pokemontcg.io (existing)",
+   "url": "https://pokemontcg.io",
+   "kind": "API (free key, TCGplayer market prices embedded per card)",
+   "why": "Already in use; the free key allows roughly 20k requests/day. Prices are scraped from TCGplayer and refreshed on its own schedule, reportedly about weekly, so it can lag. It has no Japanese pricing. TCGplayer-derived market price is thin for sparse vintage cards, so spot-check those first."
+  },
+  {
+   "name": "TCGdex (existing)",
+   "url": "https://tcgdex.dev",
+   "kind": "API (free, open source)",
+   "why": "Already in use. Exposes Cardmarket prices (EUR, with trend/avg fields) and has multilingual card data, including Japanese card metadata. Cardmarket is a European market, so it is a good independent check against TCGplayer, but expect currency conversion and EU-vs-US price gaps."
+  },
+  {
+   "name": "PriceCharting API",
+   "url": "https://www.pricecharting.com/api-documentation",
+   "kind": "Paid API / CSV price guide (needs a paid subscription)",
+   "why": "Built from real eBay and marketplace sold data. The ungraded price is generally considered reliable for popular cards. Reviews report it degrades on obscure cards with fewer than about 5 recent sales, where one outlier skews the number. Covers vintage and many Japanese sets. The official API gives current prices only, with no history. A strong independent check on TCGplayer/Cardmarket."
+  },
+  {
+   "name": "PokemonPriceTracker",
+   "url": "https://www.pokemonpricetracker.com",
+   "kind": "API (free tier plus paid)",
+   "why": "Has a language parameter for Japanese cards, with about a year or more of daily history. It aggregates TCGplayer, eBay and Cardmarket data. Its source methodology is vague and the vendor writes its own comparison pages, so verify against live sold listings before trusting it."
+  },
+  {
+   "name": "PokeTrace",
+   "url": "https://poketrace.com",
+   "kind": "API (tiered pricing)",
+   "why": "Reports sales-based prices from eBay, TCGplayer and Cardmarket, with PSA/BGS/CGC and raw tiers, and shows a confidence level by sale volume. Popular cards refresh several times a day. It lists Japanese cards and sets. A good candidate for sold-comp-style raw pricing, but a newer service with little independent community validation."
+  },
+  {
+   "name": "JustTCG",
+   "url": "https://justtcg.com",
+   "kind": "API (free tier plus paid)",
+   "why": "Multi-game pricing API with per-condition and printing variants, including Pokemon and a Japanese catalog. It is aimed at sellers and inventory tools. The raw-condition granularity is useful for pricing 500 cards at NM/LP. Accuracy is unverified by the community, so it needs our own spot checks."
+  },
+  {
+   "name": "Scrydex",
+   "url": "https://scrydex.com",
+   "kind": "Paid API (from about $29/month, no free tier)",
+   "why": "Built by the pokemontcg.io team as its paid successor. It likely has fresher data and wider coverage, including Japanese sets, than the free pokemontcg.io feed, with credit-based plans (5k credits at the entry tier). Evaluate it as a direct upgrade path, but compare it against TCGplayer's own listings, since it probably sources the same underlying market data."
+  },
+  {
+   "name": "eBay Browse API (and Marketplace Insights)",
+   "url": "https://developer.ebay.com/api-docs/buy/browse/overview.html",
+   "kind": "Official API (free, app key)",
+   "why": "Gives live active-listing asking prices for any card, including Japanese and vintage, as a ground-truth sanity check. Browse shows asking prices only, not sold prices. Sold data needs Marketplace Insights, which is restricted to approved partners. Median of active listings tends to run above true sold prices. Separately, the TCGplayer API is effectively closed to new applicants (stopped accepting them around late 2024), so it is dropped."
+  }
+ ],
+ "research": [
+  {
+   "name": "pokemontcg.io (existing)",
+   "access": "Free. API works without a key at a low rate limit; a free key raises it (roughly 20k requests/day per the task notes; I did not verify the exact figure, and the docs rate-limits page returned 404). No approval or payment needed. Key-less queries were flaky: several returned empty or timed out and needed retries. Prices are TCGplayer data embedded in the card payload, so use by a private seller for their own pricing looks fine, but I did not locate formal terms of use.",
+   "can_query_now_free": true,
+   "coverage_english": "Good for English cards from vintage to modern: Base, Fossil, Team Rocket, Skyridge, EX era, SWSH promos and Trainer Gallery all returned records. Some cards have a record but no price: Base Set Machamp (base1-8) had a TCGplayer URL with no prices field, last updated 2023/03/27. Newest releases can also omit prices (a rarebox PR describes a fallback for this).",
+   "coverage_japanese": "None. No Japanese sets or prices; all 5 Japanese reference cards are null.",
+   "coverage_vintage_and_variants": "Variant keys are exposed (1stEdition, unlimited, normal, holofoil, reverseHolofoil), so 1st edition vs unlimited and reverse holo are separated, as with Voltorb and Muk. Variant prices on thin cards can be incoherent: Swinub reverse holo shows low 219.99 but market 79.65, and Skyridge Golbat shows low 129.99 but market 80.53. It has no graded prices. The base1-8 1st edition Machamp price was not returned.",
+   "price_basis": "TCGplayer Market Price, which is derived from recent TCGplayer sales and listings rather than a pure sold-transaction feed. It also gives low, mid, high and directLow. It is scraped on a schedule; all records I pulled showed tcgplayer.updatedAt 2026/10/15, about 2.5 weeks before today (2026-11-01). Machamp's stale record says 2023/03/27. Another source claims updates are daily, but the dates I saw point to a lag of weeks.",
+   "community_consensus": "I could not find direct Reddit threads about pokemontcg.io price accuracy; searches returned mostly vendor blog posts. What I found: a ScrapingBee roundup and similar API comparison articles say pricing lags the marketplace because of its scrape schedule, while the card metadata is considered reliable. A rarebox GitHub PR (#54) added a fallback because pokemontcg.io omits tcgplayer.prices for some newer cards. Thin vintage cards are the weak spot because TCGplayer Market Price is unreliable with few sales. My spot check agrees: Swinub and Golbat have market prices far below their lows.",
+   "community_sources": [
+    "https://www.scrapingbee.com/blog/pokemon-card-api/",
+    "https://github.com/novaoc/rarebox/pull/54",
+    "https://tcgapi-site.pages.dev/blog/pokemon-card-price-api",
+    "https://tcgdex.dev/faq"
+   ],
+   "graded_prices": false,
+   "prices": [
+    {
+     "id": "S001-03",
+     "nm_raw_usd": 129.48,
+     "basis": "TCGplayer market, holofoil, ex10-19, updated 2026/10/15",
+     "note": "Reverse holo market is 184.99, not used.",
+     "source_url": "https://api.pokemontcg.io/v2/cards/ex10-19"
+    },
+    {
+     "id": "S020-04",
+     "nm_raw_usd": null,
+     "basis": "No Japanese coverage",
+     "note": "",
+     "source_url": ""
+    },
+    {
+     "id": "S003-06",
+     "nm_raw_usd": 80.53,
+     "basis": "TCGplayer market, normal (non-holo), ecard3-60, updated 2026/10/15",
+     "note": "Thin data: low 129.99 is above market. Treat with caution.",
+     "source_url": "https://api.pokemontcg.io/v2/cards/ecard3-60"
+    },
+    {
+     "id": "S036-05",
+     "nm_raw_usd": 1.4,
+     "basis": "TCGplayer market, 1stEdition, base5-69, updated 2026/10/15",
+     "note": "Unlimited is 0.53.",
+     "source_url": "https://api.pokemontcg.io/v2/cards/base5-69"
+    },
+    {
+     "id": "S025-01",
+     "nm_raw_usd": null,
+     "basis": "base1-8 has no price fields; record last updated 2023/03/27",
+     "note": "1st edition holo Machamp not priced by this source.",
+     "source_url": "https://api.pokemontcg.io/v2/cards/base1-8"
+    },
+    {
+     "id": "S003-05",
+     "nm_raw_usd": null,
+     "basis": "No Japanese coverage",
+     "note": "",
+     "source_url": ""
+    },
+    {
+     "id": "S002-04",
+     "nm_raw_usd": null,
+     "basis": "No Japanese coverage",
+     "note": "",
+     "source_url": ""
+    },
+    {
+     "id": "S026-05",
+     "nm_raw_usd": 79.65,
+     "basis": "TCGplayer market, reverseHolofoil, ex7-79, updated 2026/10/15",
+     "note": "Thin data: low 219.99, mid 406.36, market 79.65. Normal non-reverse market is 5.42.",
+     "source_url": "https://api.pokemontcg.io/v2/cards/ex7-79"
+    },
+    {
+     "id": "S002-02",
+     "nm_raw_usd": 1.84,
+     "basis": "TCGplayer market, holofoil, swshp-SWSH256, updated 2026/10/15",
+     "note": "",
+     "source_url": "https://api.pokemontcg.io/v2/cards/swshp-SWSH256"
+    },
+    {
+     "id": "S030-06",
+     "nm_raw_usd": null,
+     "basis": "No Japanese coverage",
+     "note": "",
+     "source_url": ""
+    },
+    {
+     "id": "S045-04",
+     "nm_raw_usd": 4.45,
+     "basis": "TCGplayer market, unlimited, base3-28, updated 2026/10/15",
+     "note": "1st edition market is 15.60.",
+     "source_url": "https://api.pokemontcg.io/v2/cards/base3-28"
+    },
+    {
+     "id": "S010-02",
+     "nm_raw_usd": 2.76,
+     "basis": "TCGplayer market, holofoil, swsh11tg-TG07, updated 2026/10/15",
+     "note": "",
+     "source_url": "https://api.pokemontcg.io/v2/cards/swsh11tg-TG07"
+    }
+   ],
+   "verdict": "Usable as a free English-only baseline, but not as the only source. It has no Japanese pricing, no graded prices and no Machamp 1st edition price. Its snapshot was about 2.5 weeks old (2026/10/15), and thin vintage cards show incoherent market values (Swinub reverse holo, Skyridge Golbat) that need cross-checking against sold listings. Pair it with a source that has Japanese and sold-based data. The API is also unreliable without a key (empty responses and timeouts), so register a free key for production use. I did not test live listings; the spot check is a data pull only, and no sold-listing comparison was done in this step."
+  },
+  {
+   "name": "TCGdex (Cardmarket EUR feed)",
+   "access": "Free, no API key, no signup, no stated rate limit (REST + GraphQL, open source, community-run). Every card response embeds Cardmarket pricing (EUR) and, for English cards, mirrored TCGplayer pricing (USD). Fine for a private seller pricing their own cards; no restrictive terms found. Run by volunteers, so no SLA.",
+   "can_query_now_free": true,
+   "coverage_english": "Broad: Base Set through current Scarlet and Violet, promos and Trainer Gallery all resolve, and 11 of 11 English reference cards returned a Cardmarket price. TCGplayer USD is mirrored for many English cards but is stale (last updated 2026-10-14 in my queries, versus 2026-10-31 for Cardmarket) and null for others, for example Base Set Machamp and Lost Origin TG07.",
+   "coverage_japanese": "Good for modern sets: Triplet Beat, VSTAR Universe and Pokemon Card 151 all returned Cardmarket prices. Vintage Japanese is poor: Leaders' Stadium (PMCG5) cards have null pricing, including Brock's Onix (PMCG5-048). Fetching ja/cards/PMCG5-095 returned a different card, because the 'No. 095' on the Onix is a Pokedex number, not a set number. Japanese cards only get a price if they are listed on Cardmarket, and there is no TCGplayer price for them.",
+   "coverage_vintage_and_variants": "Weak. Cardmarket exposes one price per product, and TCGdex maps that same price onto several variants. 1st Edition Voltorb and unlimited Voltorb both get 0.98 EUR, while the mirrored TCGplayer data shows 1.40 versus 0.53 USD. Base Set Machamp shadowless 1st Edition and shadowless unstamped share one Cardmarket product, and the unlimited Machamp product is separate. Reverse holo is read from the '-holo' fields (avg-holo, trend-holo), which can be unreliable or 0/null. Fossil Muk 28/62 priced at 14.56 EUR looks contaminated by 1st Edition sales, against 4.45 USD for unlimited on TCGplayer. Graded: none.",
+   "price_basis": "Cardmarket price guide, not eBay sold data. The fields are low, avg, trend, and 1/7/30-day averages. Cardmarket derives these from its own sales and listings, mostly in Europe (EUR). 'Trend' is a smoothed figure, not a single sale. Cardmarket data refreshes daily (updated 2026-10-31 in my queries). Cardmarket does not filter by condition, but singles skew toward NM and EX. Values are EUR and need FX conversion; EU prices can differ from US prices, and Cardmarket lags the US market by days.",
+   "community_consensus": "I did not find any Reddit threads specifically about TCGdex price accuracy, so this is thin. Community consensus on the underlying Cardmarket data: it is a reasonable European reference. Sources say it lags US sales by roughly 6-11 days. Third-party write-ups say TCGdex's pricing is matched by card ID, so mapping errors can show different printings with identical prices, which matches what I saw. Low-volume cards are noisy: Vaporeon UF has avg1=20, avg7=385 and avg30=106 EUR, and trend is 274.74 EUR, while the mirrored TCGplayer market price is 129.48 USD. TCGdex itself directs data errors to Discord and GitHub issues.",
+   "community_sources": [
+    "https://tcgdex.dev/faq",
+    "https://www.scrapingbee.com/blog/pokemon-card-api/",
+    "https://www.collectholo.com/guides/cardmarket-vs-tcgplayer-vs-ebay",
+    "https://apify.com/devcake/tcgplayer-data-scraper/examples/compare-tcgplayer-vs-cardmarket.md",
+    "https://eyevotcg.com/blog/ebay-sold-listings-vs-tcgplayer-pokemon-pricing-2026"
+   ],
+   "graded_prices": false,
+   "prices": [
+    {
+     "id": "S001-03",
+     "nm_raw_usd": 306.78,
+     "basis": "Cardmarket trend 274.74 EUR x 1.1166 (ex10-19)",
+     "note": "Unreliable: avg30 is 105.65 EUR (about 118 USD) and mirrored TCGplayer market is 129.48 USD. Trend looks like an outlier from thin sales.",
+     "source_url": "https://api.tcgdex.net/v2/en/cards/ex10-19"
+    },
+    {
+     "id": "S020-04",
+     "nm_raw_usd": 151.2,
+     "basis": "Cardmarket trend 135.41 EUR x 1.1166 (ja sv1a-080)",
+     "note": "Consistent with avg7 132.96 and avg30 137.93 EUR.",
+     "source_url": "https://api.tcgdex.net/v2/ja/cards/sv1a-080"
+    },
+    {
+     "id": "S003-06",
+     "nm_raw_usd": 32.71,
+     "basis": "Cardmarket trend 29.29 EUR x 1.1166 (ecard3-60)",
+     "note": "Normal and reverse share one Cardmarket product. Mirrored TCGplayer market is 80.53 USD for normal, which is stale and thin.",
+     "source_url": "https://api.tcgdex.net/v2/en/cards/ecard3-60"
+    },
+    {
+     "id": "S036-05",
+     "nm_raw_usd": 1.09,
+     "basis": "Cardmarket trend 0.98 EUR x 1.1166 (base5-69)",
+     "note": "Not 1st-Edition specific: the unstamped and 1st Edition variants carry the same price. Mirrored TCGplayer lists 1st Edition at 1.40 USD.",
+     "source_url": "https://api.tcgdex.net/v2/en/cards/base5-69"
+    },
+    {
+     "id": "S025-01",
+     "nm_raw_usd": 116.19,
+     "basis": "Cardmarket shadowless product trend 104.05 EUR x 1.1166 (base1-8)",
+     "note": "Cardmarket product 660220 is shared by the shadowless stamped and unstamped variants. The unlimited holo (trend 17.93 EUR) is a separate product.",
+     "source_url": "https://api.tcgdex.net/v2/en/cards/base1-8"
+    },
+    {
+     "id": "S003-05",
+     "nm_raw_usd": 51.5,
+     "basis": "Cardmarket trend 46.12 EUR x 1.1166 (ja s12a-228)",
+     "note": "avg7 53.18 and avg30 52.61 EUR, so trend is a little below the averages.",
+     "source_url": "https://api.tcgdex.net/v2/ja/cards/s12a-228"
+    },
+    {
+     "id": "S002-04",
+     "nm_raw_usd": 2.2,
+     "basis": "Cardmarket trend 1.97 EUR x 1.1166 (ja sv2a-193)",
+     "note": "TCGdex labels the rarity 'Ultra Rare' for this SR.",
+     "source_url": "https://api.tcgdex.net/v2/ja/cards/sv2a-193"
+    },
+    {
+     "id": "S026-05",
+     "nm_raw_usd": 54.15,
+     "basis": "Cardmarket 'trend-holo' 48.49 EUR x 1.1166 (ex7-79), used as the reverse holo price",
+     "note": "The normal price is trend 4.42 EUR (4.94 USD). Mapping of '-holo' fields to reverse holo is an assumption. Mirrored TCGplayer reverse market is 79.65 USD.",
+     "source_url": "https://api.tcgdex.net/v2/en/cards/ex7-79"
+    },
+    {
+     "id": "S002-02",
+     "nm_raw_usd": 2.19,
+     "basis": "Cardmarket trend 1.96 EUR x 1.1166 (swshp-SWSH256)",
+     "note": "Mirrored TCGplayer market is 1.82 USD. Close agreement.",
+     "source_url": "https://api.tcgdex.net/v2/en/cards/swshp-SWSH256"
+    },
+    {
+     "id": "S030-06",
+     "nm_raw_usd": null,
+     "basis": "No price",
+     "note": "Japanese Leaders' Stadium has null Cardmarket and TCGplayer pricing in TCGdex (PMCG5-048 Brock's Onix).",
+     "source_url": "https://api.tcgdex.net/v2/ja/cards/PMCG5-048"
+    },
+    {
+     "id": "S045-04",
+     "nm_raw_usd": 16.26,
+     "basis": "Cardmarket trend 14.56 EUR x 1.1166 (base3-28)",
+     "note": "Likely contaminated by 1st Edition. avg30 is 9.27 EUR (10.35 USD) and mirrored TCGplayer unlimited market is 4.45 USD, versus 15.60 USD for 1st Edition.",
+     "source_url": "https://api.tcgdex.net/v2/en/cards/base3-28"
+    },
+    {
+     "id": "S010-02",
+     "nm_raw_usd": 1.09,
+     "basis": "Cardmarket trend 0.98 EUR x 1.1166 (swsh11tg-TG07)",
+     "note": "Trend is far below avg 3.16 and avg30 3.18 EUR (about 3.5 USD), so it likely understates the value.",
+     "source_url": "https://api.tcgdex.net/v2/en/cards/swsh11tg-TG07"
+    }
+   ],
+   "verdict": "Useful as a free, key-less, independent EUR cross-check, but not as a sole or primary source. Strengths: it is fresh (daily), covers modern English and Japanese sets, and has good price history fields. Weaknesses: variants are poorly separated (1st Edition vs unlimited, reverse holo), vintage Japanese is missing, it is Cardmarket-based and EUR so it needs FX conversion, and the 'trend' field is noisy on thin cards (Vaporeon UF, Banette TG07, Golbat). For spot checks, prefer avg7/avg30 over trend and treat any card where trend deviates widely from avg30 as unreliable. Conversion used: 1 EUR = 1.1166 USD (open.er-api.com, 2026-11-01)."
+  },
+  {
+   "name": "PriceCharting (API + public web pages)",
+   "access": "The official API needs a paid Premium subscription with a 40-character token, so it is not usable for free. The public product pages are free to read without login, and that is where the spot-check prices came from. Rate limit is 1 call per second, and CSV downloads are limited to one per 10 minutes. Excessive requests can get an account blocked or suspended. Terms: data is \"licensed for internal use only\", and commercial redistribution needs a written license. That fits a private seller pricing their own cards, and it forbids reselling or republishing the data. The API returns current prices only; history and historic sales are not supported. Fields include ungraded, grades 7 to 10 (PSA, CGC, BGS), sales volume, and TCGplayer IDs. I did not confirm the Premium subscription price.",
+   "can_query_now_free": true,
+   "coverage_english": "Strong. Vintage sets (Base, Jungle, Fossil, Team Rocket, Skyridge, EX era) and modern sets are all listed. Separate rows exist for [1st Edition], [Reverse Holo], [Jumbo] and promo variants.",
+   "coverage_japanese": "Good. All six Japanese cards checked here had their own PriceCharting pages, including Leaders' Stadium, Triplet Beat, VSTAR Universe and 151. Korean versions are listed separately. Per a guide I did not open (delightfultcg.com, via search summary), coverage skews toward English-market cards, so Japanese-exclusive cards have thinner sale history.",
+   "coverage_vintage_and_variants": "Variants are separate rows and priced separately. Examples seen: Golbat Skyridge standard vs Reverse Holo, Swinub TRR standard vs Reverse Holo, Muk Fossil unlimited vs [1st Edition] vs [1999-2000], and Brock's Onix [CoroCoro] and [Nivi City Gym]. This makes variant matching easy, but the wrong row is easy to grab. Mistakes are likely if the search is not checked against the exact variant name.",
+   "graded_prices": true,
+   "price_basis": "Aggregated completed sales, mostly eBay, with some other marketplaces. The ungraded figure is a \"Ungraded\" bucket and does not guarantee Near Mint. Pages show a sales-volume indicator (for example \"1 sale per week\" or \"1 sale per day\") and recent sold listings. Updates are daily but lag real transactions by days to weeks. Because most TCG volume is on TCGplayer, not eBay, PriceCharting can differ from TCGplayer market price. Source: pokemonpricetracker.com comparison guide, via search summary.",
+   "community_consensus": "I found no direct r/PokemonTCG, r/pkmntcgcollections or r/PokeInvesting threads. All community claims below come from search-result summaries of guides and forums, which I did not open, so treat them as secondhand. (1) It is most accurate for popular raw cards with plenty of recent sales. (2) For low-volume or vintage cards, one outlier can skew the figure, and some posts say low-pop cards can go months without updating. Fewer than about 3 to 5 recent sales means the number is unreliable. (3) The ungraded bucket mixes conditions, so NM accuracy is imprecise. (4) Japanese-exclusive coverage is thinner, and guides recommend 130Point, eBay Japan sellers or Yahoo Auctions Japan as the primary or cross-check source. (5) Guides advise cross-checking with TCGplayer and eBay sold listings and requiring two sources to agree. My own spot check fits points 2 and 4: several vintage and low-volume figures looked wrong. The 1st Edition Machamp holo showed $15.00 with \"1 sale per week\", the same price as an unlimited copy. The Golbat Skyridge common showed $69.50 ungraded against $19 for grade 7 on the search page. Magikarp AR's $103.91 sits between the eBay ($85) and TCGplayer ($135.38) quotes on the same page. The Swinub TRR reverse holo at $63.00 is about 12 times the standard card, which is plausible but thin-volume.",
+   "community_sources": [
+    "https://www.pokemonpricetracker.com/blog/posts/best-websites-for-pokemon-card-prices",
+    "https://www.delightfultcg.com/blogs/articles/delightful-tcg-vs-pricecharting-which-is-better-in",
+    "https://www.delightfultcg.com/blogs/articles/pricecharting-alternatives-for-tracking-card-values",
+    "https://www.pokemonpricetracker.com/pokemon-price-comparison",
+    "https://joinmassive.com/blog/pokemon-card-market-data-2026",
+    "https://www.elitefourum.com/t/price-websites-for-graded-cards/36947",
+    "https://pokecommunity.com/threads/what-website-is-there-to-check-the-most-accurate-value-of-pokemon-cards.398876",
+    "https://www.pricecharting.com/api-documentation"
+   ],
+   "prices": [
+    {
+     "id": "S001-03",
+     "nm_raw_usd": 78,
+     "basis": "PriceCharting Ungraded, Vaporeon #19 Pokemon Unseen Forces",
+     "source_url": "https://www.pricecharting.com/game/pokemon-unseen-forces/vaporeon-19",
+     "note": "Row matches set and number. The holo is not named separately, and #19 is the holo."
+    },
+    {
+     "id": "S020-04",
+     "nm_raw_usd": 103.91,
+     "basis": "PriceCharting Ungraded, Magikarp #80 Pokemon Japanese Triplet Beat",
+     "source_url": "https://www.pricecharting.com/search-products?q=magikarp+080%2F073+pokemon+japanese+triplet+beat&type=prices",
+     "note": "About 1 sale per day. The same page quotes eBay $85.00 and TCGplayer $135.38. Recent sales ranged from about $61 to $280."
+    },
+    {
+     "id": "S003-06",
+     "nm_raw_usd": 69.5,
+     "basis": "PriceCharting Ungraded, Golbat #60 Pokemon Skyridge standard (non-reverse)",
+     "source_url": "https://www.pricecharting.com/game/pokemon-skyridge/golbat-60",
+     "note": "Page cites about 45 ungraded sales, mostly $45 to $75 within a $32 to $110 range. The Reverse Holo row is $175.00 and was not used. The search page showed grade 7 at only $19, which is inconsistent with a $69.50 ungraded price. Treat with caution."
+    },
+    {
+     "id": "S036-05",
+     "nm_raw_usd": 2.66,
+     "basis": "PriceCharting Ungraded, Voltorb [1st Edition] #69 Pokemon Team Rocket",
+     "source_url": "https://www.pricecharting.com/search-products?q=voltorb+69+team+rocket+1st+edition&type=prices",
+     "note": "About 1 sale per day. I used the 1st Edition row and did not check the unlimited row."
+    },
+    {
+     "id": "S025-01",
+     "nm_raw_usd": 15,
+     "basis": "PriceCharting Ungraded, Machamp [1st Edition] #8 Pokemon Base Set",
+     "source_url": "https://www.pricecharting.com/game/pokemon-base-set/machamp-1st-edition-8",
+     "note": "Exact variant row, but only 1 ungraded sale per week. This looks like a data glitch, since a 1st Edition holo Machamp should sell for far more than $15. For comparison, grade 8 is $144.95 and grade 9 is $300.46. Do not rely on it."
+    },
+    {
+     "id": "S003-05",
+     "nm_raw_usd": 45,
+     "basis": "PriceCharting Ungraded, Darkrai VSTAR #228 Pokemon Japanese VSTAR Universe",
+     "source_url": "https://www.pricecharting.com/search-products?q=darkrai+vstar+228%2F172&type=prices",
+     "note": "The Korean row at $35.64 was not used. The search page showed grade 8 at $49.88 and grade 7 at $13.99, so the grade ladder looks inconsistent."
+    },
+    {
+     "id": "S002-04",
+     "nm_raw_usd": 3.98,
+     "basis": "PriceCharting Ungraded, Jynx EX #193 Pokemon Japanese Scarlet & Violet 151",
+     "source_url": "https://www.pricecharting.com/search-products?q=jynx+ex+193%2F165&type=prices",
+     "note": "The Korean row at $6.22 was not used. The ungraded price is lower than grade 7 at $7.00, which is plausible but low for an SR."
+    },
+    {
+     "id": "S026-05",
+     "nm_raw_usd": 63,
+     "basis": "PriceCharting Ungraded, Swinub [Reverse Holo] #79 Pokemon Team Rocket Returns",
+     "source_url": "https://www.pricecharting.com/search-products?q=swinub+79+team+rocket+returns&type=prices",
+     "note": "The standard non-reverse row is $5.37 and was not used. The reverse holo price has no volume data, so it may be thin."
+    },
+    {
+     "id": "S002-02",
+     "nm_raw_usd": 2.99,
+     "basis": "PriceCharting Ungraded, Origin Forme Dialga VSTAR #SWSH256 Pokemon Promo",
+     "source_url": "https://www.pricecharting.com/search-products?q=origin+forme+dialga+vstar+swsh256&type=prices",
+     "note": "The [Jumbo] row at $4.99 was not used."
+    },
+    {
+     "id": "S030-06",
+     "nm_raw_usd": 2.99,
+     "basis": "PriceCharting Ungraded, Brock's Onix #95 Pokemon Japanese Leaders' Stadium",
+     "source_url": "https://www.pricecharting.com/search-products?q=brock%27s+onix+leaders+stadium&type=prices",
+     "note": "Plain row. The [CoroCoro] row at $33.00 and the [Nivi City Gym] row at $3.26 were not used."
+    },
+    {
+     "id": "S045-04",
+     "nm_raw_usd": 4.39,
+     "basis": "PriceCharting Ungraded, Muk #28 Pokemon Fossil (unlimited)",
+     "source_url": "https://www.pricecharting.com/search-products?q=muk+28+fossil&type=prices",
+     "note": "Unlimited row. The [1st Edition] row is $16.36 and the [1999-2000] row is $133.66; neither was used."
+    },
+    {
+     "id": "S010-02",
+     "nm_raw_usd": 3.42,
+     "basis": "PriceCharting Ungraded, Banette #TG07 Pokemon Lost Origin",
+     "source_url": "https://www.pricecharting.com/search-products?q=banette+TG07+lost+origin+trainer+gallery&type=prices",
+     "note": "The search returned 100 items, most of them other cards from the set. The Banette TG07 row was the only exact match listed."
+    }
+   ],
+   "verdict": "Useful as an independent sold-data cross-check, and free to browse on public pages. The API itself needs a paid subscription, and its terms allow internal use only, which suits a private seller. Seven of the twelve prices look plausible: Vaporeon, Magikarp, Voltorb, Dialga promo, Onix, Muk and Banette. Four are doubtful: Golbat, Machamp 1st Edition (almost certainly wrong at $15), Darkrai and Swinub reverse holo. Jynx is low for a secret rare. The doubtful ones have thin sales volume, which matches the community warning about outliers on vintage and obscure cards. The pages also show multiple rows per card (1st Edition, reverse holo, Korean, jumbo, CoroCoro), so the variant must be matched carefully. I recommend using it only as a second or third source, and flagging any card where it disagrees with TCGplayer by a large margin or shows under about 5 recent sales. Machamp (S025-01) should be excluded from automated comparison. The ungraded bucket is not guaranteed Near Mint and may be slightly low or mixed."
+  },
+  {
+   "name": "PokemonPriceTracker",
+   "access": "Free tier: $0, 100 API credits/day, 60 req/min, ~3 days of price history; API key (signup) required. Calling /api/v2 without a key returns 'Authorization header missing'. Paid: $9.99/mo (20k credits/day, 6 months history), $99/mo Business (200k credits, 12+ months, pop reports), $300/mo Enterprise. ToS (via summary) allow personal collection valuation on any plan including free, forbid scraping without written consent, and say prices 'may be inaccurate, incomplete, delayed, or missing'. A private seller pricing their own cards is fine on free; I did NOT sign up or use the API. Spot-check numbers came from the site's public, no-login /pokemon-prices?name=...&language=japanese pages, which embed the data in server-rendered HTML (this is light, manual lookup, but is technically automated page reading and not the sanctioned API route).",
+   "can_query_now_free": true,
+   "coverage_english": "Strong: ~30k cards on the public price page, English vintage (Base through Skyridge, EX era) through current Scarlet and Violet and Mega. Every spot-checked English card existed except a reverse-holo variant. Indexed by TCGplayer product ID, so coverage equals TCGplayer's catalogue. Set names inherit TCGplayer quirks (e.g. Base Set Machamp appears under the set 'Deck Exclusives').",
+   "coverage_japanese": "Good for modern: language=japanese filter returns TCGplayer's Japanese catalogue (SV1a Triplet Beat, S12a VSTAR Universe, SV2a 151 all present, with NM prices and listing counts). Vintage Japanese is present but thin: Leaders' Stadium Brock's Onix found ($1.10). Many old JP cards show 0-5 listings so the price is a single listing or stale. The vendor's own Japanese page gives no methodology and says prices are converted to USD.",
+   "coverage_vintage_and_variants": "Variants are the weak point. Each TCGplayer product gets ONE headline price plus a 'primaryPrinting' label (Holofoil, Normal, 1st Edition, 1st Edition Holofoil), so you cannot get unlimited vs 1st Edition for the same card, nor reverse holo vs normal. Swinub TRR only has a Normal price (no reverse holo). Labels look unreliable: Base Set Machamp 8/102 is labelled '1st Edition Holofoil' at $23.02, which is an unlimited-level price (real 1st Ed Machamp is many times higher), and Fossil Muk 28/62 is labelled '1st Edition' at $15.57 (likely the 1st Ed price, so no unlimited price exists). Shadowless Base Set is split out as a separate product. Some rows fall back to a worse condition (Skyridge Vaporeon H31 shows Moderately Played). Graded: yes per the vendor (PSA/CGC/BGS/SGC grades 1-10, from eBay sales, Fanatics Collect), but population reports are paid-only. I did not verify graded numbers.",
+   "graded_prices": true,
+   "price_basis": "Raw prices are TCGplayer Market Price for the Near Mint condition (priceCondition field 'Near Mint'), snapshotted daily (page data timestamped 2026-10-31 to 2026-11-01, i.e. fresh at check time). Not independent sold-transaction data despite the FAQ claiming 'completed sales'. The record exposes tcgplayer.prices.normal.market/low/high, plus listings and sellers counts, and recentSales is 0 on every card I inspected. Vendor FAQ says eBay/Cardmarket feed graded prices and charts, and that sparse cards are interpolated. So for raw cards this is effectively a re-publication of TCGplayer market price, with TCGplayer's known weakness on thin cards (few listings, e.g. Golbat Skyridge 9 listings, Vaporeon 34).",
+   "community_consensus": "I found NO independent community discussion (Reddit, forums) of this site's accuracy. Reddit domain is blocked for my search tool and general searches returned only vendor pages. All 'most accurate / fastest' claims come from the vendor's own comparison pages and blog, so treat as marketing. The one independent source (ScrapingBee roundup) calls it the deepest option for graded/PSA data and population reports, and says nothing on raw accuracy. The vendor FAQ itself concedes thinly traded cards are 'inherently less precise' and are interpolated, and its ToS disclaims accuracy. Inferred (not community-sourced) caveat: since raw prices equal TCGplayer market, any TCGplayer inaccuracy (lag on volatile cards, thin-market outliers, printing mix-ups) passes straight through. A pokecommunity thread on accurate card-value sites surfaced in search but I did not read it. Note: the task's vendor description says 'about a year or more of daily history'; the free tier only gives ~3 days.",
+   "community_sources": [
+    "https://www.pokemonpricetracker.com/faq",
+    "https://www.pokemonpricetracker.com/terms",
+    "https://www.scrapingbee.com/blog/pokemon-card-api/",
+    "https://www.pokecommunity.com/threads/what-website-is-there-to-check-the-most-accurate-value-of-pokemon-cards.398876/latest",
+    "https://www.pokemonpricetracker.com/pokemon-price-comparison"
+   ],
+   "prices": [
+    {
+     "id": "S001-03",
+     "nm_raw_usd": 129.48,
+     "basis": "TCGplayer market, NM, English, Holofoil; EX Unseen Forces 19/115 Holo Rare; 34 listings, 22 sellers; updated 2026-11-01",
+     "note": "Exact card. Thin market; lowest listing in data was $30.55 vs market $129.48, wide spread.",
+     "source_url": "https://www.pokemonpricetracker.com/pokemon-prices?name=Vaporeon"
+    },
+    {
+     "id": "S020-04",
+     "nm_raw_usd": 131.58,
+     "basis": "TCGplayer market, NM, Japanese, Holofoil; SV1a Triplet Beat 080/073 Art Rare; 31 listings; updated 2026-10-31",
+     "note": "Exact card. Already USD (no conversion).",
+     "source_url": "https://www.pokemonpricetracker.com/pokemon-prices?language=japanese&name=Magikarp"
+    },
+    {
+     "id": "S003-06",
+     "nm_raw_usd": 80.53,
+     "basis": "TCGplayer market, NM, English; Skyridge 060/144 Common; only 9 listings, 9 sellers; updated 2026-11-01",
+     "note": "Exact card, very thin market so low confidence; this is the non-holo Common (no holo-tier Skyridge Golbat price mixed in).",
+     "source_url": "https://www.pokemonpricetracker.com/pokemon-prices?name=Golbat"
+    },
+    {
+     "id": "S036-05",
+     "nm_raw_usd": 1.61,
+     "basis": "TCGplayer market, NM, English; Team Rocket 69/82 Common; primaryPrinting labelled '1st Edition'; 989 listings; updated 2026-11-01",
+     "note": "LOW CONFIDENCE on variant: product is labelled 1st Edition but $1.61 looks like an unlimited-level price (and lowest listing is $0.09), so it may be unlimited, not 1st Ed. Verify against sold 1st Ed listings.",
+     "source_url": "https://www.pokemonpricetracker.com/pokemon-prices?name=Voltorb"
+    },
+    {
+     "id": "S025-01",
+     "nm_raw_usd": null,
+     "basis": "Site shows one Base Set Machamp 8/102 product (id 42425) at $23.02 labelled '1st Edition Holofoil'",
+     "note": "Set to null because the $23.02 is implausible for a 1st Edition Machamp (looks like unlimited price; shadowless product is $94.53). Site cannot reliably separate 1st Ed from unlimited. Do not use.",
+     "source_url": "https://www.pokemonpricetracker.com/pokemon-prices?name=Machamp%20(8)"
+    },
+    {
+     "id": "S003-05",
+     "nm_raw_usd": 50.89,
+     "basis": "TCGplayer market, NM, Japanese, Holofoil; S12a VSTAR Universe 228/172 Special Art Rare; 64 listings; updated 2026-10-31",
+     "note": "Exact card. Already USD.",
+     "source_url": "https://www.pokemonpricetracker.com/pokemon-prices?language=japanese&name=Darkrai%20VSTAR"
+    },
+    {
+     "id": "S002-04",
+     "nm_raw_usd": 1.76,
+     "basis": "TCGplayer market, NM, Japanese, Holofoil; SV2a Pokemon Card 151 193/165 Super Rare (Jynx ex); 86 listings; updated 2026-10-31",
+     "note": "Exact card. Already USD.",
+     "source_url": "https://www.pokemonpricetracker.com/pokemon-prices?language=japanese&name=Jynx"
+    },
+    {
+     "id": "S026-05",
+     "nm_raw_usd": null,
+     "basis": "Only a Normal-printing product (id 89702, $5.65, 44 listings) exists for EX Team Rocket Returns Swinub 79/109",
+     "note": "No separate reverse holo price. $5.65 is the normal/non-reverse price and should not be used for the reverse holo.",
+     "source_url": "https://www.pokemonpricetracker.com/pokemon-prices?name=Swinub"
+    },
+    {
+     "id": "S002-02",
+     "nm_raw_usd": 1.96,
+     "basis": "TCGplayer market, NM, English; SWSH Black Star Promos SWSH256 Promo; 205 listings; updated 2026-11-01",
+     "note": "Exact set. Jumbo Cards SWSH256 is a different (oversize) product at $3.47, not used.",
+     "source_url": "https://www.pokemonpricetracker.com/pokemon-prices?name=Dialga%20VSTAR"
+    },
+    {
+     "id": "S030-06",
+     "nm_raw_usd": 1.1,
+     "basis": "TCGplayer market, NM, Japanese, Normal; Leaders' Stadium Brock's Onix Common (no card number shown); 64 listings; updated 2026-10-31",
+     "note": "Matched by set and name; site shows no number so No. 095 not confirmed. Already USD.",
+     "source_url": "https://www.pokemonpricetracker.com/pokemon-prices?language=japanese&name=Onix"
+    },
+    {
+     "id": "S045-04",
+     "nm_raw_usd": null,
+     "basis": "Fossil Muk 28/62 (id 106530) exists only as primaryPrinting '1st Edition' at $15.57, 387 listings; no unlimited price",
+     "note": "Null because the task needs unlimited and the only price is for 1st Edition (the $15.57 would be the 1st Ed price, not unlimited). Site cannot give both.",
+     "source_url": "https://www.pokemonpricetracker.com/pokemon-prices?name=Muk"
+    },
+    {
+     "id": "S010-02",
+     "nm_raw_usd": 3.39,
+     "basis": "TCGplayer market, NM, English; SWSH11 Lost Origin Trainer Gallery TG07/TG30; 311 listings; updated 2026-11-01",
+     "note": "Exact card, holo.",
+     "source_url": "https://www.pokemonpricetracker.com/pokemon-prices?name=Banette"
+    }
+   ],
+   "verdict": "Usable as a free, no-login TCGplayer mirror for modern and mid-era cards, including Japanese modern. It is NOT an independent price source: raw NM prices are TCGplayer market price, so it adds no validation beyond TCGplayer itself, and the 'sold transactions / eBay / Cardmarket' marketing is not visible in raw-card data (recentSales = 0 everywhere I checked). It handles variants poorly (1st Edition vs unlimited, reverse holo), which affects 4 of 12 reference cards (S025-01, S026-05, S045-04, and S036-05 doubtful), and thin cards (Golbat Skyridge, Vaporeon UF) have shaky numbers with few listings. No independent community accuracy evidence found; all accuracy claims are vendor-authored. Use it for convenience and bulk modern/Japanese lookup; confirm vintage, 1st Edition, reverse-holo and thin-market cards against eBay sold listings before pricing. Free API needs signup and the tier gives only 100 credits/day and ~3 days of history."
+  },
+  {
+   "name": "PokeTrace",
+   "access": "API at api.poketrace.com/v1 needs an X-API-Key, so I did not use it (no signup). Free plan: $0, 250 requests/day, 1 request per 2s burst, US market only (eBay + TCGplayer), raw conditions only. The pricing page lists \"commercial use: not allowed\" on Free. Pro is $19.99/mo (10k/day, Cardmarket EU data, all graded prices, full price history, commercial use OK). Growth is $49.99/mo (30k/day). Scale is $98/mo (100k/day, websocket, sold-listings data). The ToS bans reselling or redistributing data and using multiple accounts to dodge limits. It also disclaims any accuracy warranty (\"as is\"). Public web card pages and the catalog search pages are readable without an account; graded prices and price history on the public pages say \"Sign in to see\". For a private seller pricing their own cards, the free tier is probably fine as personal use, but if the selling is a business, the \"commercial use not allowed\" line is a real risk. Sources: https://poketrace.com/pricing, https://poketrace.com/docs/rate-limiting, https://poketrace.com/terms, https://poketrace.com/docs/authentication",
+   "can_query_now_free": true,
+   "coverage_english": "Broad. About 60k cards across 250+ sets, US and EU markets, with variant-level entries. Vintage and modern both present, including WotC sets, EX-era and SV. Gaps and mis-mapping show up in the oldest sets. For Base Set Machamp 1st Edition, the US market only has \"Deck Exclusives\" 1st Edition #008/102 entries priced $3 to $35 NM, which cannot be the real Base Set 1st Edition card. The correct Base Set #8 1st Edition Holo entries exist only on the EU (Cardmarket) side.",
+   "coverage_japanese": "Present, and better than the blurb implied. Japanese cards appear as separate \"(Japanese)\" US-market entries, for example SV1a Triplet Beat, S12a VSTAR Universe, SV2a 151, and Leaders' Stadium. Prices come from TCGplayer and eBay, so they reflect US-marketplace Japanese listings and are thin. Some entries lack card numbers (Leaders' Stadium Brock's Onix has a blank number), so matching to a specific card is by name and set only. Japanese cards also appear as unlabeled EU entries (e.g. \"Magikarp Triplet Beat #080\", priced ~EUR 138 on Cardmarket) and in the 'Normal' variant on EU. These two sources disagree with the US entries in places.",
+   "coverage_vintage_and_variants": "Variants are modeled as separate entries: 1st_Edition, Unlimited, Holofoil, Reverse_Holofoil, Normal, Unlimited_Holofoil, and Shadowless (e.g. Base Set Shadowless Charizard). Voltorb Team Rocket 1st Edition and Unlimited are split correctly, as are Muk Fossil 1st Edition and Unlimited. Reverse holo and normal are split for EX-era sets. Weak spot: very old sets, where Base Set 1st Edition Machamp is missing from the US market and the Cardmarket-only entries carry two conflicting prices (EUR 82 vs EUR 700) on separate duplicate listings. Duplicate card entries (suffixes like -8-eu) are common on the EU side and make picking the right one error-prone.",
+   "graded_prices": true,
+   "price_basis": "Mixed. The site calls the headline \"Reference price\" the average of confirmed sales, from eBay completed sales and TCGplayer's transaction-based market price. Cardmarket data is shown as active listings (\"cardmarket_unsold\") and trend, not sales. On free pages the eBay figure is a small-sample average (often \"<10 sales\" or a single sale) and the tier chosen can be odd (Vaporeon's headline reference was an LP price of $100 even though NM was shown separately). Freshness varies by card: popular cards update daily (TCGplayer timestamps were 2026-11-01 for most), while rare or illiquid ones are stale (Swinub reverse holo TCGplayer price dated 2026-08-16, eBay 2026-08-07; Golbat eBay 2026-10-05). For the spot check I used the TCGplayer NM figure where present because it is the transaction-based, most recently refreshed series, and noted the eBay NM figure alongside. The sources often disagree by 20 to 40 percent, which suggests individual sales are driving the eBay averages.",
+   "community_consensus": "I found no independent community validation. Searches of Reddit (r/PokemonTCG, r/pkmntcgcollections, r/PokeInvesting), forums and developer discussion turned up no threads about PokeTrace accuracy, either positive or negative. All accuracy claims come from PokeTrace itself (\"most accurate\", \"verified sales\", confidence by sale volume) or from competitor blog posts. The search tool did not surface specific Reddit pages, so this is an absence of evidence from search, not proof nobody has discussed it. Treat accuracy as unvalidated by third parties. What I can say from the data itself: (1) the TCGplayer series tracks the TCGplayer site well by construction, since it is a pass-through; (2) the eBay series is thin and noisy; (3) there are visible mapping errors on vintage (Machamp 1st Edition). The ToS gives no accuracy warranty.",
+   "community_sources": [
+    "https://poketrace.com/why",
+    "https://poketrace.com/terms",
+    "https://www.pokemonpricetracker.com/blog/posts/best-websites-for-pokemon-card-prices",
+    "https://www.pokecommunity.com/threads/what-website-is-there-to-check-the-most-accurate-value-of-pokemon-cards.398876/latest"
+   ],
+   "prices": [
+    {
+     "id": "S001-03",
+     "nm_raw_usd": 129.48,
+     "basis": "TCGplayer NM market price (transaction-based), US entry vaporeon-ex-unseen-forces-Holofoil #19/115, updated 2026-11-01",
+     "note": "eBay NM on same entry is $105.45 (2026-10-30). Page 'Reference price' headline is an LP eBay average of $100, which is confusing. Sale sample >5.",
+     "source_url": "https://poketrace.com/cards/vaporeon-ex-unseen-forces-Holofoil"
+    },
+    {
+     "id": "S020-04",
+     "nm_raw_usd": 131.58,
+     "basis": "TCGplayer NM market price, US entry for Magikarp (Japanese) SV1a Triplet Beat #080/073 Art Rare, updated 2026-11-01",
+     "note": "eBay NM $96.50 (2026-10-29), volatility high. The correct Japanese AR entry; the sibling #022/073 common is a different card.",
+     "source_url": "https://poketrace.com/cards/magikarp-japanese--sv1a-triplet-beat-Holofoil"
+    },
+    {
+     "id": "S003-06",
+     "nm_raw_usd": 80.53,
+     "basis": "TCGplayer NM market price, Skyridge Golbat #060/144 Normal, updated 2026-11-01",
+     "note": "eBay NM $61.00 but last updated 2026-10-05. The page's headline 'Reference price' is the eBay $61. Normal variant chosen (not the Reverse Holo at $250, not the 'Holo' EU entry).",
+     "source_url": "https://poketrace.com/cards/golbat-skyridge-Normal"
+    },
+    {
+     "id": "S036-05",
+     "nm_raw_usd": 1.61,
+     "basis": "TCGplayer NM market price, Team Rocket Voltorb #69/82 1st_Edition, updated 2026-11-01",
+     "note": "eBay NM $2.69 (2026-10-29). Unlimited is a separate entry at $0.56.",
+     "source_url": "https://poketrace.com/cards/voltorb-team-rocket-1st_Edition"
+    },
+    {
+     "id": "S025-01",
+     "nm_raw_usd": 92.1,
+     "basis": "EUR 82.44 NM on the EU (Cardmarket active-listing) entry machamp-base-set-1st_Edition_Holofoil-eu, converted at EUR/USD 1.1172 (2026-10-30 ECB-based rate)",
+     "note": "LOW CONFIDENCE. The US market has no real Base Set 1st Edition entry: the only US 1st Edition #008/102 entries are 'Deck Exclusives' at $3.64 to $34.99, which are mis-mapped. The EU price is a listing average across languages (English-only EUR 77.97). A duplicate EU entry shows EUR 700 from a handful of listings. Treat this as unusable for a sold-comp pricing decision; effectively no reliable price.",
+     "source_url": "https://poketrace.com/cards/machamp-base-set-1st_Edition_Holofoil-eu"
+    },
+    {
+     "id": "S003-05",
+     "nm_raw_usd": 50.89,
+     "basis": "TCGplayer NM market price, Darkrai VSTAR (Japanese) S12a VSTAR Universe #228/172 Special Art Rare, updated 2026-11-01",
+     "note": "eBay NM $40.00 (2026-10-29), volatility high.",
+     "source_url": "https://poketrace.com/cards/darkrai-vstar-japanese--s12a-vstar-universe-Holofoil"
+    },
+    {
+     "id": "S002-04",
+     "nm_raw_usd": 1.76,
+     "basis": "TCGplayer NM market price, Jynx ex (Japanese) SV2a Pokemon Card 151 #193/165 'Super Rare', updated 2026-11-01",
+     "note": "eBay NM $3.67 (2026-10-18). Listed as Super Rare rather than SR full art; number matches. This looks low for a full-art SR and may reflect a thin Japanese TCGplayer market.",
+     "source_url": "https://poketrace.com/cards/jynx-ex-japanese--sv2a-pokemon-card-151-Holofoil-193-165"
+    },
+    {
+     "id": "S026-05",
+     "nm_raw_usd": 79.64,
+     "basis": "TCGplayer NM market price, EX Team Rocket Returns Swinub #79/109 Reverse_Holofoil, last updated 2026-08-16 (stale)",
+     "note": "eBay NM $61.00 (2026-08-07). Both sources are 2.5+ months old, so this is likely stale. Normal (non-reverse) is $5.65.",
+     "source_url": "https://poketrace.com/cards/swinub-ex-team-rocket-returns-Reverse_Holofoil"
+    },
+    {
+     "id": "S002-02",
+     "nm_raw_usd": 1.96,
+     "basis": "TCGplayer NM market price, Origin Forme Dialga VSTAR #SWSH256 in 'SWSH: Sword & Shield Promo Cards', updated 2026-11-01",
+     "note": "eBay NM $2.87 (2026-10-28). A separate Jumbo (oversized) SWSH256 entry at $3.47 was excluded.",
+     "source_url": "https://poketrace.com/cards/origin-forme-dialga-vstar-swsh-sword-and-shield-promo-cards-Holofoil"
+    },
+    {
+     "id": "S030-06",
+     "nm_raw_usd": 1.1,
+     "basis": "TCGplayer NM market price, Brock's Onix (Japanese) Leaders' Stadium Normal, updated 2026-11-01",
+     "note": "eBay NM $2.24 (2026-10-15). The entry has no card number, so I matched by name and set only.",
+     "source_url": "https://poketrace.com/cards/brock-s-onix-japanese--leaders-stadium-Normal"
+    },
+    {
+     "id": "S045-04",
+     "nm_raw_usd": 4.42,
+     "basis": "TCGplayer NM market price, Fossil Muk #28/62 Unlimited, updated 2026-11-01",
+     "note": "eBay NM $4.70 (2026-10-13). 1st Edition #28 is a separate entry at $15.57.",
+     "source_url": "https://poketrace.com/cards/muk-28--fossil-Unlimited"
+    },
+    {
+     "id": "S010-02",
+     "nm_raw_usd": 3.43,
+     "basis": "TCGplayer NM market price, Lost Origin Trainer Gallery Banette #TG07/TG30 Holofoil, updated 2026-11-01",
+     "note": "eBay NM $5.49 (2026-10-31).",
+     "source_url": "https://poketrace.com/cards/banette-swsh11-lost-origin-trainer-gallery-Holofoil"
+    }
+   ],
+   "verdict": "Usable as a second opinion, not as a sole source. It is free and no signup is needed to read prices on the public pages, and the free API allows 250 US raw requests a day, but the free tier forbids commercial use. In effect, the headline US price for most cards is TCGplayer's own market price passed through, so it is only an independent check against eBay-sold data, and the eBay series it shows is thin, often a single sale, and stale on some cards. It handled Japanese modern cards and 1st Edition vs Unlimited splits well (11 of 12 reference cards matched the exact card and variant). It failed on Base Set 1st Edition Machamp (no valid US entry, conflicting Cardmarket entries) and carries stale data on illiquid cards such as Swinub reverse holo. There is no independent community validation to lean on. Recommend cross-checking against at least one eBay-sold-based source and treating any card where PokeTrace's TCGplayer and eBay figures differ by more than about 30 percent, or where the update date is more than a month old, as needing a manual sold-comp check."
+  },
+  {
+   "name": "JustTCG",
+   "access": "Free tier: 1,000 requests/month, 100/day, 10/min; instant API key, no card or approval. But the free tier is explicitly \"personal, non-commercial use\" (prototyping, side projects); commercial rights only on paid plans (Starter $19/mo = 10k req, 1k/day, 50/min; Pro $49 = 50k; Enterprise $149 = 500k). Batch endpoint takes up to 200 cards per request, so 500 cards is ~3 batch calls (cheap in quota), though whether a batch call costs 1 request or 200 is not verified. A private seller pricing their own inventory is a grey area for the 'non-commercial' clause; selling cards for profit is arguably commercial, so the $19 Starter plan is the safe route. Terms forbid reselling/redistributing raw data, proxying, bulk exports. Free keys from serverless/shared cloud hosts can hit EXCESSIVE_FREE_TIER_USAGE blocks. Unauthenticated calls to api.justtcg.com/v1/cards return HTTP 401, and justtcg.com has no public per-card price pages, so I could not query it without signing up (which I was told not to do).",
+   "can_query_now_free": false,
+   "coverage_english": "Pokemon is a supported game, with per-condition (Near Mint through Damaged) and per-printing variants (Normal, Foil, 1st Edition, etc.), keyed to TCGplayer product and SKU IDs. English vintage and modern are expected to be covered since they follow TCGplayer's catalog. Not verified per card.",
+   "coverage_japanese": "Site claims a dedicated Japanese Pokemon catalog (30k+ cards) with a 'language' field on variants. Per-card coverage (e.g. SAR/AR cards, Leaders' Stadium) and price depth not verified. Note the v2 regions feature currently only returns NA data; JP region is reserved for later, so Japanese prices are presumably USD-market (TCGplayer-style) rather than Japanese-market prices.",
+   "coverage_vintage_and_variants": "Printing variants supported (1st Edition, Foil/reverse holo as printings). Graded (PSA/BGS/CGC) only in v2 beta; graded price is a recency-weighted median of the slab's sales in the last 90 days, expiring after 90 days without a sale. Raw price is 'the last price the market reported' for that condition, unsmoothed, so thin vintage cards can show a single mislisted sale and can look inverted (MP above NM). Since 2026-10-01, a raw price of $100+ with no market report for 14 days becomes null (status 'expired', value kept in lastKnownPrice); so expensive vintage 1st editions like Machamp may return null. Cheap commons like Golbat/Muk are not subject to the 14-day expiry, but may be stale.",
+   "graded_prices": true,
+   "price_basis": "Last price reported by the market per condition (not listing average, not modeled by JustTCG's own docs), blending online marketplace data (TCGplayer IDs are used as identifiers; marketplace names are not disclosed on the homepage) with 'real sales from partner storefronts' (65+ local game stores). A third-party comparison page (tcgapi-site.pages.dev) claims JustTCG 'models condition prices' and refreshes every 6 hours; that conflicts with JustTCG's own 'last price the market reported' language, so treat the basis as partly unclear. Each variant has lastUpdated timestamp, priceStatus (current/expired/unpriced), 24h/7d/30d stats, so freshness can be checked per card.",
+   "community_consensus": "I found no community discussion of JustTCG's accuracy: searches for Reddit, forum, GitHub, and dev discussions returned nothing specific to JustTCG. The only sources are vendor-adjacent comparison blogs (a competitor's and an aggregator's) that describe it as condition-specific, ~152ms avg response time, and pricier than alternatives, with no accuracy benchmarks. General caveat from those sources: Pokemon price APIs that sync from TCGplayer on a schedule lag after sharp price moves. JustTCG's own thin-markets doc admits one mislisted sale can set a price for a long time on rarely traded cards, and conditions can appear inverted. So accuracy is unverified by the community; it needs our own spot checks once a key is available.",
+   "community_sources": [
+    "https://tcgapi-site.pages.dev/compare/justtcg",
+    "https://www.pokemonpricetracker.com/blog/posts/pokemon-api-comparison-2025",
+    "https://tcgapi-site.pages.dev/blog/trading-card-game-apis-compared",
+    "https://justtcg.com/docs/thin-markets",
+    "https://justtcg.com/docs/commercial-use",
+    "https://justtcg.com/docs/rate-limits",
+    "https://justtcg.com/docs/schema/variant",
+    "https://justtcg.com/docs/api/cards-v2"
+   ],
+   "prices": [
+    {
+     "id": "S001-03",
+     "nm_raw_usd": null,
+     "basis": "No access: API requires key (401), no public price pages; did not sign up",
+     "note": "Vaporeon UF 19/115 holo"
+    },
+    {
+     "id": "S020-04",
+     "nm_raw_usd": null,
+     "basis": "No access",
+     "note": "Magikarp sv1a 080/073 AR (ja)"
+    },
+    {
+     "id": "S003-06",
+     "nm_raw_usd": null,
+     "basis": "No access",
+     "note": "Golbat Skyridge 60/144"
+    },
+    {
+     "id": "S036-05",
+     "nm_raw_usd": null,
+     "basis": "No access",
+     "note": "Voltorb Team Rocket 1st Ed 69/82"
+    },
+    {
+     "id": "S025-01",
+     "nm_raw_usd": null,
+     "basis": "No access",
+     "note": "Machamp Base 1st Ed holo; as a $100+ thin vintage card, may return expired/null even with a key"
+    },
+    {
+     "id": "S003-05",
+     "nm_raw_usd": null,
+     "basis": "No access",
+     "note": "Darkrai VSTAR s12a 228/172 SAR (ja)"
+    },
+    {
+     "id": "S002-04",
+     "nm_raw_usd": null,
+     "basis": "No access",
+     "note": "Jynx ex sv2a 193/165 SR (ja)"
+    },
+    {
+     "id": "S026-05",
+     "nm_raw_usd": null,
+     "basis": "No access",
+     "note": "Swinub TRR 79/109 reverse holo"
+    },
+    {
+     "id": "S002-02",
+     "nm_raw_usd": null,
+     "basis": "No access",
+     "note": "Origin Forme Dialga VSTAR SWSH256 promo"
+    },
+    {
+     "id": "S030-06",
+     "nm_raw_usd": null,
+     "basis": "No access",
+     "note": "Brock's Onix Leaders' Stadium No. 095 (ja)"
+    },
+    {
+     "id": "S045-04",
+     "nm_raw_usd": null,
+     "basis": "No access",
+     "note": "Muk Fossil 28/62 unlimited"
+    },
+    {
+     "id": "S010-02",
+     "nm_raw_usd": null,
+     "basis": "No access",
+     "note": "Banette LOR TG07/TG30"
+    }
+   ],
+   "verdict": "Promising on paper for NM/LP raw pricing (per-condition, per-printing, transparent staleness fields, batch of 200, good docs), but unverified: no community accuracy evidence found and no spot-check prices obtainable without signing up. Free tier is non-commercial; a seller should budget for the $19 Starter plan or ask support. Key risks: prices derive from the last market report (likely TCGplayer-style), so thin cards (vintage 1st Ed, Japanese SAR/Leaders' Stadium) can be stale, outliers, or null/expired. To finish validation, someone must create a free key (their decision) and run the 12 reference cards, checking priceStatus and lastUpdated, then compare with live sold listings; don't rely on JustTCG alone for the Japanese and $100+ vintage cards."
+  },
+  {
+   "name": "Scrydex",
+   "access": "No free tier and no free API trial found. Plans: Starter $29/mo for 5,000 credits (about 160 requests/day, overage $0.006/credit), Growth $99/mo for 50k, Professional $399/mo for 250k, Enterprise custom. Self-serve signup. The docs (not fetched in detail) have Rate Limits and API Credits guides. ToS (summary only) bars reselling and using it as a substitute backend for a competing product, and warns outputs may be inaccurate or delayed. I saw nothing that forbids a private seller pricing their own cards. The public web card pages are viewable without login and carry the same price data, which is how I spot-checked. At $29/mo it is poor value for a private seller compared with free sources.",
+   "can_query_now_free": true,
+   "coverage_english": "Broad. Full English catalog, with variants as separate price rows (holofoil, reverseHolofoil, normal, firstEdition, unlimited, plus Base Set shadowless and print-run variants). Covers all 12 reference sets I tried (EX era, WotC era, SWSH promos, Trainer Gallery). Also covers MTG, Lorcana, One Piece, Gundam and Riftbound.",
+   "coverage_japanese": "Good. Japanese cards have separate IDs (for example sv1a_ja-80, swsh12a_ja-228, sv2a_ja-193, gym1_ja-48). Coverage reaches back to Leaders' Stadium and forward to the latest Japanese expansions (the site lists 2026 sets). Each Japanese card showed a Raw NM price. Japanese is a major step up from pokemontcg.io, but individual Japanese prices still look questionable (see spot-check notes).",
+   "graded_prices": true,
+   "price_basis": "Raw NM/LP/MP/HP/DM prices are tied to TCGplayer marketplace product IDs (the page JSON lists marketplace \"tcgplayer\" with a product_id, for example 90282 for Vaporeon UF). So the raw price most likely mirrors TCGplayer's market price. Graded prices (PSA, BGS, CGC, TAG, ACE) come from eBay sold listings, shown with sale date and link. The FAQ says data is refreshed at least daily. The page's 14-day chart showed Vaporeon NM flat at $129.48 for 15 days, so raw prices can sit unchanged for long stretches. The page lists \"6 sources\" but the raw source behind each number is not labelled. This is a TCGplayer-derived price, so it is not an independent check on TCGplayer.",
+   "community_consensus": "I could not reach Reddit (search blocked for reddit.com) and found no direct community reports on Scrydex accuracy. Secondary sources only. (1) ScrapingBee's comparison says pokemontcg.io price data \"syncs on a schedule and can lag after rapid market moves\" and treats Scrydex as the paid successor with history, graded prices and pop reports, but no free tier. (2) Other aggregator and comparison articles say pokemontcg.io prices are scraped from TCGplayer and refreshed less often than the marketplace, and that Scrydex is the team's focus now with a legacy end-of-life announced. (3) These are vendor or competitor blog posts, not collectors' evidence, so the accuracy claim is unverified. Treat Scrydex's accuracy as equal to TCGplayer market price for raw cards. That has known weaknesses on thin-volume vintage and Japanese cards, where one or two sales can set the market price. My own spot check supports that concern (Machamp 1st edition, Jynx ex, Swinub reverse holo below).",
+   "community_sources": [
+    "https://www.scrapingbee.com/blog/pokemon-card-api/",
+    "https://scrydex.com/faq",
+    "https://scrydex.com/pricing",
+    "https://scrydex.com/terms",
+    "https://cardgrader.ai/blog/pokemon-card-api",
+    "https://tcgapi-site.pages.dev/blog/pokemon-card-price-api"
+   ],
+   "prices": [
+    {
+     "id": "S001-03",
+     "nm_raw_usd": 129.48,
+     "basis": "Scrydex ex10-19 holofoil Near Mint (TCGplayer-linked), page shows range $104.99-$151.99",
+     "source_url": "https://scrydex.com/pokemon/cards/vaporeon/ex10-19",
+     "note": "Reverse holo variant is $184.99; I used holofoil as requested. Price flat for 15 days in chart."
+    },
+    {
+     "id": "S020-04",
+     "nm_raw_usd": 131.58,
+     "basis": "Scrydex sv1a_ja-80 holofoil NM; Japanese AR, USD as displayed",
+     "source_url": "https://scrydex.com/pokemon/cards/magikarp/sv1a_ja-80",
+     "note": "Only one variant listed; matches #80 Triplet Beat."
+    },
+    {
+     "id": "S003-06",
+     "nm_raw_usd": 80.53,
+     "basis": "Scrydex ecard3-60 normal (non-holo) NM",
+     "source_url": "https://scrydex.com/pokemon/cards/golbat/ecard3-60",
+     "note": "Reverse holo variant is $250.00; I used normal."
+    },
+    {
+     "id": "S036-05",
+     "nm_raw_usd": 1.61,
+     "basis": "Scrydex base5-69 firstEdition NM",
+     "source_url": "https://scrydex.com/pokemon/cards/voltorb/base5-69",
+     "note": "Unlimited is $0.57. Low for a 1st edition, may understate."
+    },
+    {
+     "id": "S025-01",
+     "nm_raw_usd": 94.53,
+     "basis": "Scrydex base1-8 firstEditionShadowlessHolofoil NM",
+     "source_url": "https://scrydex.com/pokemon/cards/machamp/base1-8",
+     "note": "Suspicious. Shadowless and 'fourth print' 1st edition both show identical $94.53 (a copied or placeholder price), and it seems low for a shadowless 1st edition Machamp. A separate 'firstEditionUnlimitedHolofoil' variant shows $23.02. I picked shadowless since 'Base Set 1st Edition' (no later print) is the shadowless run, but the identical numbers mean the variant split is unreliable here."
+    },
+    {
+     "id": "S003-05",
+     "nm_raw_usd": 50.89,
+     "basis": "Scrydex swsh12a_ja-228 holofoil NM; Japanese SAR",
+     "source_url": "https://scrydex.com/pokemon/cards/darkrai-vstar/swsh12a_ja-228",
+     "note": "Scrydex ID prefix is swsh12a (VSTAR Universe is s12a in Japan)."
+    },
+    {
+     "id": "S002-04",
+     "nm_raw_usd": 1.76,
+     "basis": "Scrydex sv2a_ja-193 holofoil NM; Japanese SR",
+     "source_url": "https://scrydex.com/pokemon/cards/jynx-ex/sv2a_ja-193",
+     "note": "Looks too low for a 151 full-art SR, so Japanese pricing is questionable here."
+    },
+    {
+     "id": "S026-05",
+     "nm_raw_usd": 79.64,
+     "basis": "Scrydex ex7-79 reverseHolofoil NM",
+     "source_url": "https://scrydex.com/pokemon/cards/swinub/ex7-79",
+     "note": "Normal non-reverse is $5.65. Reverse holo at $79.64 looks inflated for a common, possibly driven by a thin-volume sale; verify."
+    },
+    {
+     "id": "S002-02",
+     "nm_raw_usd": 1.96,
+     "basis": "Scrydex swshp-SWSH256 holofoil NM",
+     "source_url": "https://scrydex.com/pokemon/cards/origin-forme-dialga-vstar/swshp-SWSH256",
+     "note": "A 'jumbo' variant is $3.47; I used the standard promo."
+    },
+    {
+     "id": "S030-06",
+     "nm_raw_usd": 1.1,
+     "basis": "Scrydex gym1_ja-48 (Brock's Onix, shown as #95, Leaders' Stadium, Japanese) normal NM",
+     "source_url": "https://scrydex.com/pokemon/cards/brocks-onix/gym1_ja-48",
+     "note": "Number 95 matches the reference No. 095."
+    },
+    {
+     "id": "S045-04",
+     "nm_raw_usd": 4.42,
+     "basis": "Scrydex base3-28 unlimited NM",
+     "source_url": "https://scrydex.com/pokemon/cards/muk/base3-28",
+     "note": "1st edition is $15.57; I used unlimited as specified."
+    },
+    {
+     "id": "S010-02",
+     "nm_raw_usd": 3.39,
+     "basis": "Scrydex swsh11tg-TG07 holofoil NM",
+     "source_url": "https://scrydex.com/pokemon/cards/banette/swsh11tg-TG07",
+     "note": "Only variant listed."
+    }
+   ],
+   "verdict": "Scrydex is a real upgrade over pokemontcg.io in coverage (Japanese, variants, graded eBay sold data, history), but it is not an independent price check. Its raw prices are linked to TCGplayer products, so it mostly repeats TCGplayer market price. If you also use TCGplayer directly, Scrydex adds almost no validation for raw cards. At $29/mo with no free tier it is hard to justify for a private seller. Use it only for graded (eBay sold) data or Japanese coverage. Spot check found 12 of 12 cards priced, but a few look unreliable: Machamp 1st edition (shadowless and fourth-print variants show identical prices), Jynx ex SR ($1.76), and Swinub reverse holo ($79.64). I did not independently compare these against live TCGplayer or eBay listings in this session, and I couldn't read Reddit, so community accuracy evidence is thin and second-hand. Treat it as a secondary source, and check outliers by hand."
+  },
+  {
+   "name": "eBay Browse API (and Marketplace Insights)",
+   "access": "Browse API is free. It needs a free eBay developer account, app keys and OAuth, and no payment. Default limit is 5,000 calls/day per app, raisable via eBay's Application Growth Check (https://developer.ebay.com/develop/get-started/api-call-limits). That is ample for a private seller. Marketplace Insights (sold data, the engine behind Terapeak) is Limited Release: partner or business approval only, so a private seller should assume no access. Terms: the eBay API License Agreement governs use. I could not load the Browse overview page (HTTP 403), so I did not verify caching or storage limits for derived pricing data; check the agreement before building anything beyond personal pricing. Free Terapeak inside Seller Hub is the non-API route to eBay sold data. eBay's public sold-search pages redirected to a sign-in page, so I did not use them.",
+   "can_query_now_free": true,
+   "coverage_english": "Excellent for anything listed on eBay US. All 8 English reference cards returned listings: UF Vaporeon, Skyridge Golbat, TR Voltorb 1st ed, Base Machamp 1st ed, TRR Swinub, SWSH256 Dialga, Fossil Muk and LOR Banette. Depth ranged from about 2 clean listings (TRR Swinub reverse holo) to over 100.",
+   "coverage_japanese": "Good. eBay US has plenty of Japanese listings: Magikarp AR (about 40), Darkrai VSTAR SAR (about 57), Jynx ex SR (about 100) and Brock's Onix (about 60). Titles are less standardized. Some results mix Chinese or Korean prints, so filter by language and card number. The Onix search also returned a wrong-number listing (069/132).",
+   "coverage_vintage_and_variants": "Variants exist only in free-text titles, with no clean variant field. 1st edition, shadowless, reverse holo and stamped all need keyword filtering. The Machamp search was polluted by non-holo Deck Exclusives prints and sealed packs. Swinub reverse holo had only 2 clean unstamped listings, plus stamped ones near $90. Graded slabs are plentiful but must be excluded from raw pricing. Condition is seller-declared and inconsistent; only a minority of listings say NM.",
+   "graded_prices": true,
+   "price_basis": "Browse returns active listing asking prices (Buy It Now and auctions), live to the minute. It does not return sold prices. Best Offer hides the lower accepted price. Medians run above true sold prices; on Vaporeon the NM-tagged median ask is about $220 versus $115 across all conditions. Best use is a ceiling or sanity check. The prices below were collected from the public eBay US search pages (Buy It Now, US-located, ungraded), the same inventory Browse exposes, not through the API itself.",
+   "community_consensus": "I did not find Reddit threads or dev forum posts with specific accuracy claims; search surfaced only vendor and blog content, so this is a thin sample. Those sources say active listings are wishful thinking and sold comps are the clearing price (pokemonpricetracker blog; eyevotcg blog). An Apify actor description says sold data is locked behind the partner-only Marketplace Insights API, that junk listings (lots, proxies, damaged) can skew active medians by 30% or more, and that Best Offer sales show the ask rather than the accepted price. My spot check agrees in direction: asks run high for pricier NM-labelled singles, and cheap commons sit at a floor of about $1 to $3. Overall it is a useful ceiling, not a sale price.",
+   "community_sources": [
+    "https://www.pokemonpricetracker.com/blog/posts/selling-pokemon-cards-in-2026-best-platforms-pricing",
+    "https://eyevotcg.com/blog/ebay-sold-listings-vs-tcgplayer-pokemon-pricing-2026",
+    "https://apify.com/lukas-ebner/ebay-comps-intelligence.md",
+    "https://developer.ebay.com/develop/get-started/api-call-limits"
+   ],
+   "prices": [
+    {
+     "id": "S001-03",
+     "nm_raw_usd": 220.14,
+     "basis": "Median ask of 5 US BIN ungraded NM-titled holo (non-reverse) listings, range $140.60 to $399.99; all-condition holo median about $115. 2026-11-01.",
+     "note": "Asks only and high-biased; real sold price likely well below (unverified guess $100 to $150). Treat as ceiling.",
+     "source_url": "https://www.ebay.com/sch/i.html?_nkw=vaporeon+19%2F115+unseen+forces&_sacat=183454&LH_BIN=1"
+    },
+    {
+     "id": "S020-04",
+     "nm_raw_usd": 149.99,
+     "basis": "Median ask of 8 Japanese NM-titled BIN listings, $124.95 to $200; overall Japanese median about $145 over 42 listings. Chinese and Korean prints excluded.",
+     "note": "All USD, no conversion.",
+     "source_url": "https://www.ebay.com/sch/i.html?_nkw=koiking+080%2F073+sv1a+triplet+beat&_sacat=183454&LH_BIN=1"
+    },
+    {
+     "id": "S003-06",
+     "nm_raw_usd": 45,
+     "basis": "Median ask of 9 US BIN ungraded non-reverse Golbat 60/144 listings, range $23 to $89; none labelled NM.",
+     "note": "Small sample, low confidence; a real NM sale could be $25 to $45.",
+     "source_url": "https://www.ebay.com/sch/i.html?_nkw=golbat+60%2F144+skyridge&_sacat=183454&LH_BIN=1"
+    },
+    {
+     "id": "S036-05",
+     "nm_raw_usd": 2.99,
+     "basis": "Median ask of NM-titled English 1st Edition Voltorb 69/82 listings (29 of them); all-condition median $2.49. Foreign-language and unlimited excluded.",
+     "note": "Commons floor around $1.99 to $3.",
+     "source_url": "https://www.ebay.com/sch/i.html?_nkw=voltorb+69%2F82+team+rocket+1st+edition&_sacat=183454&LH_BIN=1"
+    },
+    {
+     "id": "S025-01",
+     "nm_raw_usd": 70,
+     "basis": "Rough median of 6 NM-titled English 1st Edition Base Machamp holo asks ($59.99, $60, $69.99, $74.96, $94.99, $149.99). LP/MP copies $40 to $60.",
+     "note": "Excluded non-holo Deck Exclusives, sealed, graded and a $20,450 outlier. Shadowless not separated. Medium confidence.",
+     "source_url": "https://www.ebay.com/sch/i.html?_nkw=machamp+8%2F102+base+set+1st+edition+holo&_sacat=183454&LH_BIN=1"
+    },
+    {
+     "id": "S003-05",
+     "nm_raw_usd": 60,
+     "basis": "Median ask of 29 NM-titled Japanese BIN listings, $45 to $80; overall median $59.95 over 57 listings.",
+     "note": "Tight cluster, higher confidence.",
+     "source_url": "https://www.ebay.com/sch/i.html?_nkw=darkrai+vstar+228%2F172+s12a+sar&_sacat=183454&LH_BIN=1"
+    },
+    {
+     "id": "S002-04",
+     "nm_raw_usd": 3.99,
+     "basis": "Median ask of 43 NM-titled Japanese BIN listings (101 total, overall median $3.99; most $2 to $6).",
+     "note": "Large sample, high confidence in going ask.",
+     "source_url": "https://www.ebay.com/sch/i.html?_nkw=jynx+ex+193%2F165+sv2a&_sacat=183454&LH_BIN=1"
+    },
+    {
+     "id": "S026-05",
+     "nm_raw_usd": 65,
+     "basis": "Only 2 clean unstamped reverse holo asks: $55 and $75; $65 is their midpoint. Stamped reverse holos near $90 excluded. Regular non-holo asks are $4 to $7.",
+     "note": "n=2, low confidence; not a real median.",
+     "source_url": "https://www.ebay.com/sch/i.html?_nkw=swinub+79%2F109+team+rocket+returns&_sacat=183454&LH_BIN=1"
+    },
+    {
+     "id": "S002-02",
+     "nm_raw_usd": 3.49,
+     "basis": "NM-titled US BIN asks cluster at $2.25 to $4, median about $3.49. Jumbo cards and outliers ($65, $230) ignored.",
+     "note": "A jumbo oversize version exists and can slip into results.",
+     "source_url": "https://www.ebay.com/sch/i.html?_nkw=origin+forme+dialga+vstar+swsh256&_sacat=183454&LH_BIN=1"
+    },
+    {
+     "id": "S030-06",
+     "nm_raw_usd": 2.99,
+     "basis": "Japanese Brock's Onix No. 095: NM-titled asks cluster at $2.99 to $3.79; overall range $0.99 to $3.79, median about $2.50.",
+     "note": "Low-value common; verify card number (one result was 069/132). Moderate confidence.",
+     "source_url": "https://www.ebay.com/sch/i.html?_nkw=brock%27s+onix+leaders+stadium+japanese+095&_sacat=183454&LH_BIN=1"
+    },
+    {
+     "id": "S045-04",
+     "nm_raw_usd": 5,
+     "basis": "Unlimited Fossil Muk 28/62 English. NM-titled asks $4.42 to $6.50 (one $39.95 outlier), median about $5. 1st edition listings ($9 to $20) excluded.",
+     "note": "Unlimited vs 1st split done by title keywords. Medium confidence.",
+     "source_url": "https://www.ebay.com/sch/i.html?_nkw=muk+28%2F62+fossil&_sacat=183454&LH_BIN=1"
+    },
+    {
+     "id": "S010-02",
+     "nm_raw_usd": 2.99,
+     "basis": "More than 60 US BIN asks cluster at $2.49 to $3.13, modal ask $2.99.",
+     "note": "Tight cluster, high confidence in the ask level.",
+     "source_url": "https://www.ebay.com/sch/i.html?_nkw=banette+TG07%2FTG30+lost+origin&_sacat=183454&LH_BIN=1"
+    }
+   ],
+   "verdict": "Keep it as a ceiling and cross-check, never the only price. It is free, current to the minute, and covers all 12 reference cards, with good Japanese depth. Its limits: it shows asks, not sales; sold data needs Marketplace Insights approval; Best Offer hides lower accepted prices; condition and variant labels are seller-written. The Vaporeon check shows the bias (NM median ask about $220 versus $115 all-condition). It is reliable for commons and tightly clustered modern cards (Banette, Jynx ex, Darkrai, Dialga, Onix) and weak for thin variants (Swinub reverse holo, n=2) and pricier vintage holos where asks scatter. Pair it with a sold-price source and discount its medians when pricing to sell. Caveats: Browse API terms were not verified (403 on the overview page), and the community consensus rests on a few vendor and blog sources rather than Reddit threads."
+  }
+ ],
+ "baselines": [
+  {
+   "id": "vaporeon-uf-19-115-holo-en",
+   "nm_raw_usd": 75.5,
+   "low_usd": 39.99,
+   "high_usd": 105.45,
+   "n_sales": 8,
+   "active_listing_low_usd": 59.99,
+   "method": "eBay and 130point were blocked (403). I used the individual ungraded eBay sold listings that PriceCharting displays, which are real transactions from 2026-10-15 to 2026-10-30, not its aggregate price. I saw 8 raw sales: 105.45, 66.79 (LP-Mint), 99.95, 99.99, 39.99, 75.00, 68.00 and 76.01. Median is about 75.5. The sales mix NM and LP conditions and are not condition-verified. The page was truncated at 100k characters, so older sales were not read. Cross-checks from search snippets and secondary pages: pokeprices.io shows one raw sale of $75 on 2026-10-17, which looks like the same sale as PriceCharting's. A snippet quoting a $52.50 raw market value and a $59.99 NM sale on 2026-03-02 is stale and aggregate-based. pokescope showed a $129 market price, which looks high.",
+   "sources": [
+    "https://www.pricecharting.com/game/pokemon-unseen-forces/vaporeon-19",
+    "https://www.pokeprices.io/set/Unseen%20Forces/card/vaporeon-19",
+    "https://www.ebay.com/p/20043376759",
+    "https://pokescope.app/card/ex10-19/"
+   ],
+   "confidence": "medium",
+   "notes": "Raw NM-ish sold prices cluster around $68-76, with a second cluster near $100 and a low outlier of $39.99. The spread is wide, likely from condition differences. Recent prices are higher than the $52.50 raw figure quoted in older snippets, and graded prices have risen sharply. The cheapest active listing of $59.99 comes from a search snippet and was not verified live. The eBay product page showed ungraded active listings ranging from $75 to $230. This check is only partly independent: PriceCharting's sale list is scraped from eBay, but it is individual-sale data, not the guide number. I could not directly verify eBay sold pages."
+  },
+  {
+   "id": "sv1a-080-073-magikarp-ar-ja",
+   "nm_raw_usd": 85,
+   "low_usd": 60,
+   "high_usd": 150,
+   "n_sales": 1,
+   "active_listing_low_usd": 59.99,
+   "method": "eBay sold search (LH_Sold) and 130point were blocked (HTTP 403), as were individual eBay item pages. I could not see any dated individual sold listings. The estimate comes from search-snippet data: eBay listings for ungraded NM Japanese copies with cumulative sold counts and asking prices, plus one retailer asking price. It is a triangulated estimate, not a median of observed sales.",
+   "sources": [
+    "https://www.ebay.com/itm/186943958816",
+    "https://www.ebay.com/itm/316401884020",
+    "https://www.ebay.com/itm/385468837425",
+    "https://www.ebay.com/itm/134482163821",
+    "https://samuraiswordtokyo.com/collections/ar/products/sv1a080073",
+    "https://samuraiswordtokyo.com/pokeca-chart/cards/magikarp-ar-sv1a-080-073-scarlet-violet-enhanced-expansion-pack-triplet-beat-0db630/",
+    "https://snkrdunk.com/en/magazine/2024/05/09/pokemon-tcg-magikarp-makes-a-real-splash-triplet-beat-sv1a-080-073"
+   ],
+   "confidence": "low",
+   "notes": "Only one reference to a sold ungraded NM price was visible: $73.73 (eBay listing 186943958816, undated; I could not open the page to confirm it was a single sale). Active eBay NM listings range from about $59.99 to $212.70, with $109.49 and $149.99 in between. Samurai Sword Tokyo asks $92 for NM. The SNKRDUNK-derived chart shows a latest median of 33,600 JPY (about $220), but that data does not state the grade mix. It is probably dominated by graded or top-condition copies, so I did not use it for the raw figure. Treat 85 as a rough central estimate of raw NM in the $75-110 band; the real sold median is unverified."
+  },
+  {
+   "id": "skyridge-60-golbat-en",
+   "nm_raw_usd": 68,
+   "low_usd": 32,
+   "high_usd": 100,
+   "n_sales": 30,
+   "active_listing_low_usd": 23,
+   "method": "eBay was blocked: the sold-search page 403'd on WebFetch and redirected to a sign-in page in the browser, and I did not sign in. I used the individual eBay sold listings (date, title, price) that PriceCharting displays on its ungraded Golbat #60 page. These are individual eBay sales, not the aggregate PriceCharting price. I saw 30 sales from 2026-07-22 to 2026-10-30, with no reverse-holo or graded entries in that table. The median of all 30 is about $66. The 10 listings explicitly labelled NM have a median of about $69. I treated $13.51 (creased, MP) and $110 as outliers. Without them the range is $32-$100 and the typical price is about $66-70. Sellers' condition labels are loose (NM, LP and MP all show at $60-75). Cheapest active listing is $23, free shipping, from the eBay product page (condition not stated). Other active listings there were $30, $38.99, $45 and $53.",
+   "sources": [
+    "https://www.pricecharting.com/game/pokemon-skyridge/golbat-60 (individual eBay sold rows only)",
+    "https://www.ebay.com/p/15043376938 (active listings)",
+    "https://www.pkmncollectors.com/cards/golbat-skyridge-60-common (cross-check only: TCGplayer regular market $80.53, Cardmarket regular trend about EUR 29, not used for the answer)"
+   ],
+   "confidence": "medium",
+   "notes": "Medium confidence, not high, because the sales come second-hand via PriceCharting's scrape of eBay and I could not confirm them on eBay or 130point. They are consistent with each other, though. The cheapest active listing ($23) sits far below recent sold prices, and the Cardmarket trend (about EUR 29) is also lower. US raw NM sold prices appear to have risen into the $60-80 range since mid-2025, when a search snippet showed a $39.99 non-holo sale and a $60.64 NM sale. A single eBay sale of $35 (best offer, April 27) was in the search snippets, with no year given. Treat the $23 listing as an outlier or as a damaged or unverified copy."
+  },
+  {
+   "id": "voltorb-teamrocket-69-82-1st",
+   "nm_raw_usd": 2.3,
+   "low_usd": 1.25,
+   "high_usd": 4.81,
+   "n_sales": 30,
+   "active_listing_low_usd": 1.99,
+   "method": "eBay direct pages returned 403 to WebFetch. I used the individual eBay sold-listing feed shown on PriceCharting's ungraded sales table (listing titles, dates and prices, not its aggregate price). I read 30 raw 1st Edition sales dated 2026-10-19 to 2026-11-01. The overall median was about 2.54. The 7 sales whose titles say NM had a median of 2.07 (range 1.25 to 2.99). I chose 2.30 as the typical NM raw sold price. I did not exclude the Rare-titled 4.81 sale, the Damaged 4.00 sale or the \"PSA\"-titled 3.92 sale; the 3.92 title says \"Mint ... PSA\" but the price is clearly raw. The 30 listings are not independent verification of the titles, and I did not open the individual eBay pages. The last ~14k characters of the page (older sales) were not read.",
+   "sources": [
+    "https://www.pricecharting.com/game/pokemon-team-rocket/voltorb-1st-edition-69",
+    "https://www.ebay.com/itm/Voltorb-69-82-Team-Rocket-Set-1st-Edition-/273178651435",
+    "https://www.ebay.com/itm/Voltorb-69-82-1st-Edition-NM-LP-MP-HP-Common-Team-Rocket-Pokemon-Card-2000-WOTC-/294223730259?var=0"
+   ],
+   "confidence": "medium",
+   "notes": "This is a very low-value common, typically selling for about 1.25 to 4 dollars, and shipping is not included in these prices. Condition labels in titles are seller-reported. The cheapest active listing (1.99) comes from search-result snippets and was not verified on the page, because eBay returned 403. Confidence is medium rather than high because the sales come from one aggregator-hosted feed of eBay sales, not from eBay or 130point directly. The independent price-guide figure (about 1.91 NM) agrees roughly with the sold data. Graded copies (PSA 10 about 140, BGS 9.5 about 100) are excluded."
+  },
+  {
+   "id": "machamp-base-set-8-102-1st-edition-holo-en",
+   "nm_raw_usd": 39,
+   "low_usd": 24,
+   "high_usd": 110,
+   "n_sales": 3,
+   "active_listing_low_usd": null,
+   "method": "eBay and collectibles.com pages returned 403 to WebFetch, so I could not open any sold listing. The only figures are sold prices quoted in search-result summaries for eBay item pages. 130point was not tried. Three 2026 sales were quoted: $110 (May 12, listed as \"NM Sealed\"), $39 (Oct 4, LP) and $24 (Aug 9, listed as \"NM\"). Older 2025 snippets ($56.35 NM, $35 and $14.88 LP, $8.66 best offer) did not clearly show 1st edition, so I left them out. The median of the three 2026 sales is $39. No active listing price was captured.",
+   "sources": [
+    "https://www.ebay.com/itm/326669924164",
+    "https://www.ebay.com/itm/257761793835",
+    "https://www.ebay.com/itm/397612054100",
+    "https://www.ebay.com/itm/156799503840",
+    "https://collectibles.com/collectible-items/36789365"
+   ],
+   "confidence": "low",
+   "notes": "The figures come from search-engine summaries, not from sold pages I opened myself, so treat them as unverified. They conflict with each other. A $24 \"NM\" 1st edition sale looks too low and may be a mislabeled or wrong-variant copy, since 1st-edition Base Set holos usually sell well above that. The $110 \"sealed\" card may also be a different kind of listing. Search summaries also said graded PSA 8 copies sold for $110-$165 in late October 2026, which would put a true NM raw 1st-edition copy well above $39. Treat $39 as a floor-ish figure and re-check by hand with eBay sold filters or 130point before relying on it. No page was a login-gated source and I did not sign in anywhere."
+  },
+  {
+   "id": "darkrai-vstar-s12a-228-172-sar-ja",
+   "nm_raw_usd": 48,
+   "n_sales": 2,
+   "method": "Direct eBay sold search (WebFetch and the browser pane) was blocked by a 403 and a sign-in wall. I did not sign in. 130point.com also returned 403. I used web search snippets quoting two sold NM raw listings (the two sales below) and an eBay product page showing active raw asks. The $48 estimate is a judgment call between the $51 sale, a tracker range of about $36.50-$57.95, and active raw asks of $45-70. It is not a computed median of recent sales.",
+   "sources": [
+    "https://www.ebay.com/p/18074369353",
+    "https://www.ebay.com/b/Darkrai-VSTAR-228-172-S12a-Vstar-Universe/2536/bn_7124863031",
+    "https://www.ebay.com/itm/135949300063",
+    "https://www.ebay.com/itm/134350261707",
+    "https://www.ebay.com/itm/377177180235",
+    "https://sportscardinvestor.com/cards/darkrai-vstar-pokemon/2022-japanese-sword-shield-vstar-universe-special-art-rare-228-172"
+   ],
+   "confidence": "low",
+   "low_usd": 19.5,
+   "high_usd": 57.95,
+   "active_listing_low_usd": 45,
+   "notes": "Evidence is thin and conflicting. I saw only 2 individual sold NM raw sales, both from search-snippet summaries, and I did not open the listings. One was $19.50 on June 15, and the year was not shown. It looks like an outlier, possibly a mislabeled or damaged copy, or from an earlier year. The other was $51.00 on April 24, which is outside the 90-day window. An unverified tracker range of $36.50-$57.95 was quoted for NM raw, so the $57.95 high comes from that tracker range, not from an individual sale I saw. A separate snippet claimed $16-25 raw and a $58.35 NM market figure, but I did not trust it. The cheapest raw active listing on the eBay product page was $45.00. Other raw asks were $49.99-$50 with free shipping, and a snippet quoted NM asks of $52.95-$69.99. Graded sales for context: PSA 9 about $31 in one snippet and PSA 10 about $73-119, with PSA 10 asks of $100-150. I could not independently confirm any 90-day sold prices. Treat roughly $45-55 as plausible, and verify with a manual eBay sold search before relying on it."
+  },
+  {
+   "id": "sv2a-193-jynx-ex-ja",
+   "nm_raw_usd": 5,
+   "n_sales": 4,
+   "low_usd": 3,
+   "high_usd": 6.81,
+   "active_listing_low_usd": 3.49,
+   "confidence": "low",
+   "method": "eBay sold search blocked (403 via WebFetch, sign-in redirect in browser; I did not sign in). 130point not tried. Used the sold-sale feed on Sports Card Investor (an aggregator that lists individual eBay sold titles, prices and dates) and read 4 raw NM Japanese 193/165 sales from 10/22 to 10/31/2026: $6.81, $4.92, $3.00 (US seller), $5.04. Median is $4.98. The page's \"Last 14 Avg\" is $4.79. Active BIN listings on the same page ran $3.49 to $4.00 (6 listings; shipping unknown). A web-search snippet also mentioned raw NM sales of about $1.66 to $7.50 and a $5.18 raw NM sale on 1/8/2026, but I could not verify these as individual sales. I excluded graded sales (PSA 7/10 etc.). The sample is thin and all within the past 10 days, so there is nothing from the earlier part of the 90-day window.",
+   "sources": [
+    "https://www.sportscardinvestor.com/cards/jynx-ex-pokemon/2023-japanese-scarlet-violet-151-super-rare-193-165/raw-tcg-near-mint",
+    "https://www.sportscardinvestor.com/cards/jynx-ex-pokemon/2023-japanese-scarlet-violet-151-super-rare-193-165",
+    "https://www.ebay.com/itm/156978262120"
+   ],
+   "notes": "Low-value card, roughly $3 to $7 raw NM. SCI shows a 30-day change of +173% (from about $2.5 to $6.81), so there was a recent bump and the typical price over the whole 90 days is probably lower, around $3 to $5. Prices appear to exclude shipping. The sold feed is a third-party aggregator of eBay sales, not a direct eBay read. Sales were not directly verified on eBay."
+  },
+  {
+   "id": "swinub-trr-79-rh",
+   "nm_raw_usd": 78,
+   "low_usd": 61,
+   "high_usd": 100,
+   "n_sales": 7,
+   "active_listing_low_usd": null,
+   "method": "eBay and 130point were blocked (403). The only individual raw sales I could see were the per-sale rows PriceCharting shows for the reverse holo (Jul-Oct 2026), which I treated as sale evidence rather than as its aggregate price. Titles looked like the correct stamped TRR reverse holo, unlimited, English. Sales (USD): 10/29 79.64; 10/11 75.00 (MP); 8/29 89.99; 8/7 61.00 (LP/NM); 8/7 79.99 (LP); 8/3 70.00; 7/16 100.00 (a TCGplayer sale, not eBay). The median of all 7 is 79.64. Without the TCGplayer sale the median is about 77. Several copies were LP/MP, so a clean NM copy probably sells around 78-85. I could not see any active listings, so there is no cheapest-listing figure.",
+   "sources": [
+    "https://www.pricecharting.com/game/pokemon-team-rocket-returns/swinub-reverse-holo-79",
+    "https://www.pokeprices.io/pokemon/swinub",
+    "https://scrydex.com/pokemon/cards/swinub/ex7-79"
+   ],
+   "confidence": "low",
+   "notes": "Not fully independent of the price guides, because the sales rows came from PriceCharting and I could not open eBay directly. The pokeprices.io guide shows about $63 raw, which is lower than these sales. A web-search snippet quoted much lower eBay raw sales ($6.95-$14.99, from 2024 and earlier). That is consistent with a price spike in 2025-26, though I did not verify the snippet's dates and it may be stale or a different variant. Treat the $6-15 range as old data, but check it before relying on the roughly $78 figure. A live eBay sold search by hand would settle it."
+  },
+  {
+   "id": "swsh256-origin-forme-dialga-vstar",
+   "nm_raw_usd": null,
+   "n_sales": 0,
+   "method": "Tried to pull eBay sold/completed listings through WebFetch, which returned 403. Tried the in-app browser, which redirected the sold search to eBay sign-in; I did not sign in. The active-listing page I then loaded showed a different card (Jynx ex), so I discarded it. pokeinvesting.com returned 403. pokescope.app reported no sales history. No individual sold listings were seen, so there is no independent raw sold price.",
+   "sources": [
+    "https://www.ebay.com/sch/i.html?_nkw=Origin+Forme+Dialga+VSTAR+SWSH256&LH_Sold=1&LH_Complete=1 (403)",
+    "https://pokescope.app/card/swshp-SWSH256/ (no sales history)",
+    "https://pokeinvesting.com/card/swsh-sword-shield-promo-cards-origin-forme-dialga-vstar (403)",
+    "https://www.ebay.com/b/Origin-Forme-Dialga-VSTAR-SWSH256-Jumbo-Cards/2536/bn_7124863169 (403)"
+   ],
+   "confidence": "low",
+   "notes": "No independent sold data was obtained, so no median or range is reported. The numbers below are price-guide aggregates, which this check was meant to avoid, and they are context only. TCGplayer holofoil market was about $1.87-1.90, with a listed range of $1.01-3.85. Cardmarket near-mint was about EUR 1.50 on 2026-10-26. One search snippet showed a PSA 10 sold at $35 on 2024-11-29 and a PSA 9 at $11, both graded and out of scope. SWSH256 also exists as a jumbo card, listed at about $3.47 on TCGplayer, so check that sold comps are the standard size. To finish the check, someone needs to run the eBay sold search in a signed-in browser or use 130point.com."
+  },
+  {
+   "id": "brocks-onix-ja-leaders-stadium-095",
+   "nm_raw_usd": 2.2,
+   "low_usd": 1.14,
+   "high_usd": 3.49,
+   "n_sales": 3,
+   "active_listing_low_usd": 2.99,
+   "method": "eBay sold search was blocked (403). Individual recent eBay raw sales were read second-hand from the PriceCharting sold-listing feed. I saw three dated sales: $3.49 (Oct 31 2026), $1.99 (Oct 29 2026) and $2.24 (Oct 15 2026). The page also summarised the last 30 ungraded sales as $1.14 to $6.79, mostly $1.50 to $3.99. A search snippet put recent ungraded eBay sales at about $1.49 to $3.49. A Poketrace eBay figure of $5.99 over 7 days was not itemised, so I ignored it. Median of the three itemised sales is $2.24. I did not use PriceCharting's market price or TCGplayer as the answer.",
+   "sources": [
+    "https://www.pricecharting.com/game/pokemon-japanese-leaders'-stadium/brock's-onix-95",
+    "https://poketrace.com/it/cards/brock-japanese--leaders-stadium-Normal",
+    "https://thehobbybin.com/products/leadersstadium095"
+   ],
+   "confidence": "low",
+   "notes": "Only 3 itemised sales were seen directly. The wider range comes from a summary of about 30 sales. Low-value common, so shipping and condition drive most of the price. The cheapest active listing seen was $2.99 plus $0.27 shipping, from the PriceCharting listing feed. eBay and 130point could not be fetched directly. Graded copies are far higher (PSA 9 about $25 to $30, PSA 10 up to about $180) and were excluded. A wider independent sample is needed before relying on this above roughly $1 to $4."
+  },
+  {
+   "id": "muk-fossil-28-62-unlimited",
+   "nm_raw_usd": 5,
+   "low_usd": 4.99,
+   "high_usd": 6.99,
+   "n_sales": 2,
+   "active_listing_low_usd": 4.25,
+   "method": "eBay sold search (WebFetch 403, built-in browser redirected to sign-in, which I did not use) and individual eBay item and aggregator pages (403 or 405) were all blocked. I used only web-search snippets quoting individual sales and active listings, so the figures are thin. Sales seen: one eBay listing sold 2026-05-03 for $4.99 (older than 90 days), and a raw near-mint sale at $6.99 quoted by sportscardinvestor with no date given. A snippet also mentioned a roughly 9.85 EUR sold near-mint listing, which I excluded because the currency and variant were unclear. Active listings: $4.25 (excellent), $4.99 (NM-, best offer), $4.95 (NM), $4.99 (LP), and $2.90 (poor). The estimate is about $5, anchored on active asks and the two sales, and is unverified. A non-holo uncommon like this plausibly trades between $3 and $7.",
+   "sources": [
+    "https://www.ebay.com/itm/257471361289",
+    "https://www.ebay.com/itm/406871501668",
+    "https://www.ebay.com/itm/327199701389",
+    "https://www.ebay.com/itm/168192236262",
+    "https://www.sportscardinvestor.com/cards/muk-pokemon/1999-fossil-unlimited-28-62/raw-tcg-near-mint"
+   ],
+   "confidence": "low",
+   "notes": "I could not open eBay sold or completed listings, and 130point needs a form, so only 2 individual sold prices were visible. Neither is dated inside the last 90 days with certainty: one is from 2026-05-03 and the other is undated. Active asks are clustered at about $4.25 to $4.99. Today is 2026-11-01. Two quirks: one search snippet labels the card \"Rare\", but Muk at 28/62 is an Uncommon, so treat that as a listing-title error. The rarity and edition were not verified on the individual listings, because those pages returned 403. For a real check, load the eBay sold filter in a logged-in browser or use 130point.com manually. Also note the request asked for multiple pricing-API options; this subtask covered only the independent sold-price check for one card."
+  },
+  {
+   "id": "Banette-LOR-TG07",
+   "nm_raw_usd": 3,
+   "low_usd": 0.99,
+   "high_usd": 4.99,
+   "n_sales": 0,
+   "method": "eBay sold search was blocked (403 via WebFetch; the browser pane redirected to a sign-in page, which I did not use). I could not open any individual sold listing page myself. The figures come from web-search result snippets quoting eBay sales: US$2.00 (a June sale), US$2.50 (an October sale), C$4.00 (an August sale), and AU$2.99 (a June 30 sale). None of these snippets gave a year, so I cannot confirm they fall in the last 90 days. I also saw secondary-site mentions of raw NM sales of about $2.75-$4.00, and a getcardbase page with a stale $1.31 eBay sale from Dec 2023 and a $1.25 average. A poketrace page showed an eBay NM figure of $4.00 and TCGplayer NM of about $3.05 on 10/29-10/30/2026, but those are aggregates and I did not count them as sales. The estimate of about $3 is a rough triangulation, not a median of verified sold listings.",
+   "sources": [
+    "https://www.ebay.com/itm/175474873017",
+    "https://ebay.com/itm/196307617342",
+    "https://www.ebay.de/itm/334569873433",
+    "https://getcardbase.com/2022-pokemon-sword-shield-lost-origin-trainer-gallery-tg07tg30-banette",
+    "https://poketrace.com/it/cards/banette-swsh11-lost-origin-trainer-gallery-Holofoil",
+    "https://sportscardinvestor.com/cards/banette-pokemon/2022-sword-shield-lost-origin-trainer-gallery-tg07-tg30"
+   ],
+   "confidence": "low",
+   "active_listing_low_usd": 0.99,
+   "notes": "Low confidence. I verified zero individual sold listings first-hand, because eBay blocks fetches and I did not sign in. The $0.99 active listing comes from a search snippet and may be a bid-start price or a lower-condition copy, so treat it as unverified. The card is a low-value Trainer Gallery holo, and realistic raw NM sold prices appear to sit around $2-$4 once shipping is excluded. The wide spread, and the poketrace 7-day variation of +70%, suggest price noise at this level. For a firmer check, run 130point.com or eBay sold search manually in a logged-in browser."
+  }
+ ],
+ "scores": [
+  {
+   "name": "pokemontcg.io (existing)",
+   "covered": 0,
+   "of": 12,
+   "median_abs_pct_error": null,
+   "within_25pct": 0,
+   "errors": []
+  },
+  {
+   "name": "TCGdex (Cardmarket EUR feed)",
+   "covered": 0,
+   "of": 12,
+   "median_abs_pct_error": null,
+   "within_25pct": 0,
+   "errors": []
+  },
+  {
+   "name": "PriceCharting (API + public web pages)",
+   "covered": 0,
+   "of": 12,
+   "median_abs_pct_error": null,
+   "within_25pct": 0,
+   "errors": []
+  },
+  {
+   "name": "PokemonPriceTracker",
+   "covered": 0,
+   "of": 12,
+   "median_abs_pct_error": null,
+   "within_25pct": 0,
+   "errors": []
+  },
+  {
+   "name": "PokeTrace",
+   "covered": 0,
+   "of": 12,
+   "median_abs_pct_error": null,
+   "within_25pct": 0,
+   "errors": []
+  },
+  {
+   "name": "JustTCG",
+   "covered": 0,
+   "of": 12,
+   "median_abs_pct_error": null,
+   "within_25pct": 0,
+   "errors": []
+  },
+  {
+   "name": "Scrydex",
+   "covered": 0,
+   "of": 12,
+   "median_abs_pct_error": null,
+   "within_25pct": 0,
+   "errors": []
+  },
+  {
+   "name": "eBay Browse API (and Marketplace Insights)",
+   "covered": 0,
+   "of": 12,
+   "median_abs_pct_error": null,
+   "within_25pct": 0,
+   "errors": []
+  }
+ ],
+ "recommendation": "# Pricing strategy for ~500 raw Pokemon cards\n\n## Main finding: four of your candidate APIs are one dependency\n\nThe harness scores came back empty (0 of 12 covered), so I computed errors from the research and baselines myself.\n\npokemontcg.io, PokemonPriceTracker, PokeTrace (US leg), Scrydex and most likely JustTCG all return TCGplayer Market Price. They produced identical numbers on many cards, for example Vaporeon at $129.48 and Golbat at $80.53. Using several of them would be one dependency, not several.\n\nOnly three feeds are genuinely independent:\n1. **TCGplayer market**, reached through any of the mirrors above.\n2. **PriceCharting**, which aggregates eBay-style completed sales.\n3. **Cardmarket**, reached through TCGdex (EUR).\n\neBay Browse active asks are a fourth signal, but they are a ceiling, not a price.\n\n## Rough accuracy against the baselines\n\nI excluded Machamp (unreliable baseline) and Dialga (no baseline). That leaves 10 cards. Errors are absolute percent.\n\n| Source | Cards priced | Median error | Within 25% |\n|---|---|---|---|\n| PriceCharting | 10 | about 15% | 9 of 10 |\n| TCGplayer family | about 9 | about 24% | 5 of 10 |\n| eBay asks | 10 | about 28% | 5 of 10 |\n| TCGdex (trend field) | 9 | about 56% | 1 of 9 |\n\n- **PriceCharting scores best, but the comparison is partly circular.** Five of the baselines (Vaporeon, Golbat, Voltorb, Swinub, Onix) were built from PriceCharting's own displayed eBay sale rows. On the five baselines it did not feed (Magikarp, Darkrai, Jynx, Muk, Banette), PriceCharting and TCGplayer tie at roughly 13 to 14% median error. Treat PriceCharting as better on thin cards, not as proven.\n- **TCGplayer overstates thin cards.**\n  - Vaporeon: +71% ($129 against a $75 baseline).\n  - Magikarp: +55%.\n  - It understates cheap Japanese super rares: Jynx -65%, Onix -50%.\n- **TCGdex trend is unusable as a headline price.**\n  - Vaporeon trend is +300%.\n  - Muk is contaminated by 1st edition sales (+225%).\n  - Banette is -64%.\n  - Use its avg7/avg30 fields only, as a tie-breaker.\n- **eBay asks run high on pricier cards** (Vaporeon +191%) and are fine on commons.\n\n## Recommended sources\n\n**English (about 300 cards)**\n- Primary: PriceCharting.\n  - The API needs a paid subscription. I did not confirm the price, so check the plan page before committing.\n  - Its terms allow internal use only, which fits you.\n  - Match the exact variant row: 1st Edition, Reverse Holo, Jumbo.\n- Secondary: PokemonPriceTracker free tier.\n  - 100 credits a day covers all 500 cards in about 5 days and is fresh daily.\n  - It needs a signup, which is your decision.\n  - It cannot separate 1st edition from unlimited, or reverse holo from normal.\n  - For those, use pokemontcg.io with a free key as the variant-aware TCGplayer leg. Its data is about 2.5 weeks stale.\n- Tie-breaker: TCGdex avg30 converted to USD. It is free and keyless.\n\n**Japanese (about 170 cards)**\n- Primary: PriceCharting, which has Japanese pages and also lists Korean prints.\n- Secondary: PokemonPriceTracker with `language=japanese`, or PokeTrace.\n  - PokeTrace's free tier forbids commercial use. Pro is $19.99 a month.\n  - If your selling counts as a business, budget for it.\n- Tie-breaker: TCGdex for modern sets only.\n  - Its vintage Japanese Leaders' Stadium cards have null prices.\n- Ceiling check: eBay Browse API asks. This is free with a developer key, but I could not verify the license terms (the overview page returned 403).\n\n**Not recommended**\n- Scrydex ($29 a month) adds nothing new for raw cards beyond graded eBay data.\n- JustTCG is untestable without a key, and its free tier is non-commercial.\n\n## Cross-validation rule\n\nCollect up to three independent legs per card: PriceCharting, TCGplayer, and Cardmarket avg30.\n\n1. **Floor tier.** If every source is under $5, price from the median ask and skip review. A 30% disagreement on a $2 card is noise.\n2. **Agreement.** If two legs are within 25% of each other, use their median.\n3. **Disagreement.** Flag the card for manual review if both of these hold:\n   - the legs differ by more than 30%;\n   - the gap is more than $3.\n4. **Always review these**, regardless of agreement:\n   - PriceCharting shows fewer than 5 recent sales.\n   - A TCGplayer price is older than 30 days.\n   - The card is a vintage holo or a 1st edition.\n   - Any source returns null.\n5. **Manual review process.** Run a sold search in Terapeak, which is free in Seller Hub. 130point and eBay sold searches were blocked for the researchers.\n6. **Pricing to sell.** Use the sold median, never asks. Treat TCGplayer as an upper bound for thin cards.\n\n## Cards no source covers\n\nThese include the 3 Korean cards, vintage Japanese cards, and 1st edition holos with broken data.\n\n1. Check PriceCharting's Korean rows first.\n2. Otherwise use manual Terapeak sold comps.\n3. For high-value cards, a graded-sale ratio is a sanity check (for example, Machamp PSA 8 sold at $110 to $165).\n\n## Cost and effort\n\n- **Money:** $0 to about $20 a month.\n  - Free path: PokemonPriceTracker, TCGdex and pokemontcg.io.\n  - Add the PriceCharting API or PokeTrace Pro only if you want it automated or the commercial-use question applies.\n- **Build:** about one day for a script that fetches all legs, converts FX, and writes a CSV with a flag column.\n- **Review:** expect roughly 15 to 25% of cards flagged, about 75 to 125 cards. At a few minutes each that is a few hours. Most of your effort should go to cards worth more than $20.\n\n## Unreliable baselines\n\n- **Machamp Base Set 1st edition holo.** The $39 baseline is unreliable and should be dropped. It rests on 3 search-snippet sales, one of which is a likely mislabeled $24 \"NM\". Graded PSA 8 copies sold for $110 to $165. Other sources say about $70 to $116, which suggests a real raw NM value of roughly $70 to $120. All sources are broken on this card:\n  - PriceCharting shows $15, a glitch.\n  - PokemonPriceTracker mislabels it.\n  - Scrydex shows identical placeholder prices across variants.\n- **Dialga SWSH256.** There is no baseline at all, so it cannot score any source.\n- **Low-confidence baselines.** These rest on 0 to 4 sales or snippets and should carry little weight: Magikarp (1 sale), Darkrai (2), Jynx (4), Swinub (7, including a TCGplayer sale), Onix (3), Muk (2) and Banette (0 verified).\n- **Medium-confidence baselines.** Only Vaporeon, Golbat and Voltorb are medium. They are also the ones built from PriceCharting rows, so PriceCharting's good scores there are partly circular.\n- **Cheap commons (Onix, Muk, Banette, Jynx).** A few dollars of difference produces a large percentage error, so these rank sources poorly.\n\nTreat the source ranking as directional. A real validation needs about 30 hand-checked Terapeak sold medians across your actual inventory, weighted toward cards worth more than $20."
+}
